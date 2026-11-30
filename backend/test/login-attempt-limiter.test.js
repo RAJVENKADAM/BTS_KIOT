@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { createHmac } = require("node:crypto");
 const { test } = require("node:test");
 const {
   INDEX_NAME,
@@ -13,13 +14,32 @@ function createFakeMongo({
   listIndexesError = null,
   upsertError = null,
   findOneError = null,
+  replaceOneGate = null,
   startSessionError = null,
   transactionOperation = null,
-  abortError = null,
 } = {}) {
   let documents = new Map();
   let transactionTail = Promise.resolve();
   let abortCount = 0;
+  let abortDuringTransactionCount = 0;
+  let endSessionCount = 0;
+  let endBeforeTransactionSettledCount = 0;
+  let transactionOptions;
+  const commandMaxTimeMS = {
+    listIndexes: [],
+    upsert: [],
+    findOne: [],
+    replaceOne: [],
+    deleteOne: [],
+  };
+  let resolveReplaceOneStarted;
+  let resolveCallbackCompleted;
+  const replaceOneStarted = new Promise((resolve) => {
+    resolveReplaceOneStarted = resolve;
+  });
+  const callbackCompleted = new Promise((resolve) => {
+    resolveCallbackCompleted = resolve;
+  });
   const indexList = indexes
     ? [
         { name: "_id_", key: { _id: 1 } },
@@ -32,31 +52,43 @@ function createFakeMongo({
     : [{ name: "_id_", key: { _id: 1 } }];
 
   const collection = {
-    listIndexes: () => ({
-      toArray: async () => {
-        if (listIndexesError) throw listIndexesError;
-        return indexList;
-      },
-    }),
-    updateOne: async ({ _id }, update, { upsert } = {}) => {
+    listIndexes: (options = {}) => {
+      commandMaxTimeMS.listIndexes.push(options.maxTimeMS);
+      return {
+        toArray: async () => {
+          if (listIndexesError) throw listIndexesError;
+          return indexList;
+        },
+      };
+    },
+    updateOne: async ({ _id }, update, options = {}) => {
+      commandMaxTimeMS.upsert.push(options.maxTimeMS);
       if (upsertError) throw upsertError;
-      if (!documents.has(_id) && upsert) {
+      if (!documents.has(_id) && options.upsert) {
         documents.set(_id, structuredClone(update.$setOnInsert));
       }
       return { acknowledged: true };
     },
-    findOne: async ({ _id }, { session } = {}) => {
+    findOne: async ({ _id }, options = {}) => {
+      commandMaxTimeMS.findOne.push(options.maxTimeMS);
       if (findOneError) throw findOneError;
-      const source = session?.documents || documents;
+      const source = options.session?.documents || documents;
       const document = source.get(_id);
       return document ? structuredClone(document) : null;
     },
-    replaceOne: async ({ _id }, replacement, { session } = {}) => {
-      (session?.documents || documents).set(_id, structuredClone(replacement));
+    replaceOne: async ({ _id }, replacement, options = {}) => {
+      commandMaxTimeMS.replaceOne.push(options.maxTimeMS);
+      resolveReplaceOneStarted();
+      if (replaceOneGate) await replaceOneGate;
+      (options.session?.documents || documents).set(
+        _id,
+        structuredClone(replacement),
+      );
       return { acknowledged: true };
     },
-    deleteOne: async ({ _id }, { session } = {}) => {
-      (session?.documents || documents).delete(_id);
+    deleteOne: async ({ _id }, options = {}) => {
+      commandMaxTimeMS.deleteOne.push(options.maxTimeMS);
+      (options.session?.documents || documents).delete(_id);
       return { acknowledged: true };
     },
   };
@@ -64,40 +96,60 @@ function createFakeMongo({
     connection: { readyState: 1 },
     startSession: async () => {
       if (startSessionError) throw startSessionError;
-      return {
+      let transactionPending = false;
+      let driverManagedAbort = false;
+      const session = {
         documents: null,
-        withTransaction: async function (operation) {
-          if (transactionError) throw transactionError;
-          if (transactionOperation) {
-            return transactionOperation(operation, this);
-          }
+        withTransaction: async function (operation, options) {
+          transactionOptions = options;
           let release;
           const previous = transactionTail;
           transactionTail = new Promise((resolve) => {
             release = resolve;
           });
           await previous;
+          transactionPending = true;
           this.documents = new Map(
             [...documents].map(([key, value]) => [key, structuredClone(value)]),
           );
           try {
-            const result = await operation(this);
+            if (transactionError) throw transactionError;
+            const trackedOperation = async (...args) => {
+              const result = await operation(...args);
+              resolveCallbackCompleted();
+              return result;
+            };
+            const result = transactionOperation
+              ? await transactionOperation(trackedOperation, this)
+              : await trackedOperation(this);
             documents = this.documents;
             return result;
           } catch (error) {
-            await this.abortTransaction();
+            driverManagedAbort = true;
+            try {
+              await this.abortTransaction();
+            } finally {
+              driverManagedAbort = false;
+            }
             throw error;
           } finally {
             this.documents = null;
+            transactionPending = false;
             release();
           }
         },
         abortTransaction: async () => {
           abortCount += 1;
-          if (abortError) throw abortError;
+          if (transactionPending && !driverManagedAbort) {
+            abortDuringTransactionCount += 1;
+          }
         },
-        endSession: async () => {},
+        endSession: async () => {
+          endSessionCount += 1;
+          if (transactionPending) endBeforeTransactionSettledCount += 1;
+        },
       };
+      return session;
     },
   };
 
@@ -106,6 +158,37 @@ function createFakeMongo({
     mongo,
     documents: () => documents,
     getAbortCount: () => abortCount,
+    getAbortDuringTransactionCount: () => abortDuringTransactionCount,
+    getEndSessionCount: () => endSessionCount,
+    getEndBeforeTransactionSettledCount: () =>
+      endBeforeTransactionSettledCount,
+    getCommandMaxTimeMS: () => commandMaxTimeMS,
+    getTransactionOptions: () => transactionOptions,
+    replaceOneStarted,
+    callbackCompleted,
+  };
+}
+
+function createFakeTimers() {
+  let nextId = 0;
+  const timers = new Map();
+  return {
+    setTimeout(callback, delayMs) {
+      const id = ++nextId;
+      timers.set(id, { callback, delayMs });
+      return id;
+    },
+    clearTimeout(id) {
+      timers.delete(id);
+    },
+    fireAll() {
+      const pending = [...timers.values()];
+      timers.clear();
+      for (const timer of pending) timer.callback();
+    },
+    pendingCount() {
+      return timers.size;
+    },
   };
 }
 
@@ -113,13 +196,17 @@ function createLimiter(fake, options = {}) {
   return createLoginAttemptLimiter({
     mongoose: fake.mongo,
     collection: fake.collection,
-    secretProvider: () => "unit-test-only-stable-secret",
+    secretProvider:
+      options.secretProvider || (() => "unit-test-only-stable-secret"),
     now: options.now || (() => 1_000_000),
     windowMs: options.windowMs || 900_000,
     accountLimit: options.accountLimit || 10,
     pendingReservationTtlMs: options.pendingReservationTtlMs || 120_000,
     transactionTimeoutMs: options.transactionTimeoutMs ?? 100,
     indexCheckIntervalMs: 60_000,
+    monotonicNow: options.monotonicNow,
+    setTimeoutFn: options.setTimeoutFn,
+    clearTimeoutFn: options.clearTimeoutFn,
   });
 }
 
@@ -425,7 +512,7 @@ test("transaction permission rejection retains its cause and metadata", async ()
   );
 });
 
-test("transaction operation failure aborts and preserves the original error", async () => {
+test("transaction callback failure uses the driver's abort handling", async () => {
   const mongoError = Object.assign(new Error("bucket read failed"), {
     code: 91,
     codeName: "ShutdownInProgress",
@@ -440,56 +527,200 @@ test("transaction operation failure aborts and preserves the original error", as
       error.cause === mongoError,
   );
   assert.equal(fake.getAbortCount(), 1);
+  assert.equal(fake.getAbortDuringTransactionCount(), 0);
+  assert.equal(fake.getEndBeforeTransactionSettledCount(), 0);
 });
 
-test("transaction timeout fails closed and aborts the MongoDB session", async () => {
-  const fake = createFakeMongo({
-    transactionOperation: () => new Promise(() => {}),
+test("a delayed callback times out but keeps its session until the driver settles", async () => {
+  let releaseWrite;
+  const replaceOneGate = new Promise((resolve) => {
+    releaseWrite = resolve;
   });
-  const limiter = createLimiter(fake, { transactionTimeoutMs: 5 });
+  const timers = createFakeTimers();
+  const fake = createFakeMongo({ replaceOneGate });
+  const limiter = createLimiter(fake, {
+    transactionTimeoutMs: 5,
+    setTimeoutFn: timers.setTimeout,
+    clearTimeoutFn: timers.clearTimeout,
+  });
+  const pendingRequest = limiter.reserveLoginAttempt(
+    "transaction-timeout@example.edu",
+  );
+  await fake.replaceOneStarted;
+  assert.equal(timers.pendingCount(), 1);
+
+  timers.fireAll();
   await assert.rejects(
-    limiter.reserveLoginAttempt("transaction-timeout@example.edu"),
+    pendingRequest,
     (error) =>
       error.status === 503 &&
+      error.code === "LOGIN_LIMITER_UNAVAILABLE" &&
       error.failureStage === "LOGIN_LIMITER_TRANSACTION_TIMEOUT" &&
-      error.cause.code === "LOGIN_LIMITER_TRANSACTION_TIMEOUT",
+      error.cause.code === "LOGIN_LIMITER_TRANSACTION_TIMEOUT" &&
+      error.message === "Login protection is temporarily unavailable" &&
+      !`${error.message} ${error.cause.message}`.includes(
+        "transaction-timeout@example.edu",
+      ),
   );
-  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(fake.getAbortCount(), 0);
+  assert.equal(fake.getAbortDuringTransactionCount(), 0);
+  assert.equal(fake.getEndSessionCount(), 0);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(fake.getEndSessionCount(), 0);
+  }
+
+  releaseWrite();
+  for (let attempt = 0; attempt < 10 && fake.getEndSessionCount() === 0; attempt += 1) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
   assert.equal(fake.getAbortCount(), 1);
+  assert.equal(fake.getAbortDuringTransactionCount(), 0);
+  assert.equal(fake.getEndSessionCount(), 1);
+  assert.equal(fake.getEndBeforeTransactionSettledCount(), 0);
+  assert.deepEqual(
+    [...fake.documents().values()][0].attempts,
+    [],
+  );
 });
 
-test("timeout abort failures are safely diagnosed without changing the 503", async () => {
-  const originalError = console.error;
-  const entries = [];
-  console.error = (...args) => entries.push(args);
-  const abortError = Object.assign(new Error("abort failed"), {
-    code: 91,
-    codeName: "ShutdownInProgress",
+test("a commit completing after the callback deadline returns its actual result", async () => {
+  const originalInfo = console.info;
+  const timingEntries = [];
+  console.info = (...args) => timingEntries.push(args.join(" "));
+  let clock = 0;
+  let releaseCommit;
+  const commitGate = new Promise((resolve) => {
+    releaseCommit = resolve;
+  });
+  const timers = createFakeTimers();
+  const fake = createFakeMongo({
+    transactionOperation: async (operation, session) => {
+      const result = await operation(session);
+      await commitGate;
+      return result;
+    },
   });
   try {
-    const fake = createFakeMongo({
-      transactionOperation: () => new Promise(() => {}),
-      abortError,
+    const limiter = createLimiter(fake, {
+      transactionTimeoutMs: 5_000,
+      setTimeoutFn: timers.setTimeout,
+      clearTimeoutFn: timers.clearTimeout,
+      monotonicNow: () => clock,
     });
-    const limiter = createLimiter(fake, { transactionTimeoutMs: 5 });
-    await assert.rejects(
-      limiter.reserveLoginAttempt("abort-failure@example.edu"),
-      (error) =>
-        error.status === 503 &&
-        error.failureStage === "LOGIN_LIMITER_TRANSACTION_TIMEOUT",
+    const pendingRequest = limiter.reserveLoginAttempt(
+      "late-transaction@example.edu",
     );
-    await new Promise((resolve) => setImmediate(resolve));
-    assert.ok(
-      entries.some(
-        ([, details]) =>
-          details.stage === "LOGIN_LIMITER_TRANSACTION_ABORT_FAILED" &&
-          details.code === 91 &&
-          details.codeName === "ShutdownInProgress",
-      ),
+    await fake.callbackCompleted;
+    assert.equal(timers.pendingCount(), 0);
+    let requestSettled = false;
+    pendingRequest.then(
+      () => {
+        requestSettled = true;
+      },
+      () => {
+        requestSettled = true;
+      },
     );
+    await Promise.resolve();
+    assert.equal(requestSettled, false);
+    assert.equal(fake.getEndSessionCount(), 0);
+
+    clock = 5_001;
+    releaseCommit();
+    const reservation = await pendingRequest;
+    assert.equal(reservation.allowed, true);
+    for (let attempt = 0; attempt < 10 && fake.getEndSessionCount() === 0; attempt += 1) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    assert.equal(fake.getEndSessionCount(), 1);
+    assert.equal(fake.getEndBeforeTransactionSettledCount(), 0);
+    assert.equal(fake.getAbortCount(), 0);
+    assert.equal(
+      [...fake.documents().values()][0].attempts.length,
+      1,
+    );
+
+    const completion = timingEntries
+      .filter((entry) => entry.startsWith("[login-limiter-timing] "))
+      .map((entry) =>
+        JSON.parse(entry.slice("[login-limiter-timing] ".length)),
+      )
+      .find(({ stage }) => stage === "transaction_completion_commit");
+    assert.equal(completion.outcome, "success");
   } finally {
-    console.error = originalError;
+    console.info = originalInfo;
   }
+});
+
+test("MongoDB commands receive server-side maxTimeMS bounds", async () => {
+  const fake = createFakeMongo();
+  const limiter = createLimiter(fake, { transactionTimeoutMs: 5_000 });
+  const reservation = await limiter.reserveLoginAttempt(
+    "command-timeout@example.edu",
+  );
+  await limiter.releaseLoginAttempt(
+    "command-timeout@example.edu",
+    reservation.reservationId,
+  );
+
+  const commandMaxTimeMS = fake.getCommandMaxTimeMS();
+  assert.equal(fake.getTransactionOptions().maxCommitTimeMS, 5_000);
+  assert.deepEqual(commandMaxTimeMS.listIndexes, [5_000]);
+  assert.ok(commandMaxTimeMS.upsert.every((value) => value === 5_000));
+  for (const command of ["findOne", "replaceOne", "deleteOne"]) {
+    assert.ok(commandMaxTimeMS[command].length > 0);
+    assert.ok(
+      commandMaxTimeMS[command].every(
+        (value) => Number.isInteger(value) && value > 0 && value <= 5_000,
+      ),
+      `${command} should have a positive maxTimeMS within the transaction deadline`,
+    );
+  }
+});
+
+test("operation timing diagnostics cover limiter stages without sensitive data", async () => {
+  const originalInfo = console.info;
+  const entries = [];
+  const email = "private.timing@example.edu";
+  const secret = "timing-diagnostic-secret";
+  const accountId = `account:${createHmac("sha256", secret)
+    .update(email)
+    .digest("hex")}`;
+  let clock = 0;
+  console.info = (...args) => entries.push(args.join(" "));
+  try {
+    const limiter = createLimiter(createFakeMongo(), {
+      secretProvider: () => secret,
+      monotonicNow: () => ++clock,
+    });
+    await limiter.reserveLoginAttempt(email);
+  } finally {
+    console.info = originalInfo;
+  }
+
+  const timingEntries = entries
+    .filter((entry) => entry.startsWith("[login-limiter-timing] "))
+    .map((entry) =>
+      JSON.parse(entry.slice("[login-limiter-timing] ".length)),
+    );
+  const stages = new Set(timingEntries.map(({ stage }) => stage));
+  for (const stage of [
+    "ttl_index_verification",
+    "bucket_upsert",
+    "session_creation",
+    "transaction_callback",
+    "account_bucket_read",
+    "account_bucket_write",
+    "transaction_completion_commit",
+  ]) {
+    assert.ok(stages.has(stage), `missing timing stage: ${stage}`);
+  }
+  assert.ok(timingEntries.every(({ durationMs }) => Number.isFinite(durationMs)));
+  const serialized = JSON.stringify(timingEntries);
+  assert.equal(serialized.includes(email), false);
+  assert.equal(serialized.includes(accountId), false);
+  assert.equal(serialized.includes(secret), false);
 });
 
 test("limiter diagnostics redact MongoDB URIs and account identifiers", async () => {
@@ -499,13 +730,16 @@ test("limiter diagnostics redact MongoDB URIs and account identifiers", async ()
   const uri = "mongodb+srv://operator:password@private.example.test/db";
   const secret = "limiter-diagnostic-secret";
   const email = "private.student@example.edu";
+  const accountId = `account:${createHmac("sha256", secret)
+    .update(email)
+    .digest("hex")}`;
   const entries = [];
   process.env.MONGODB_URI = uri;
   process.env.JWT_SECRET = secret;
   console.error = (...args) => entries.push(args);
   try {
     const mongoError = Object.assign(
-      new Error(`denied ${uri} for ${email}; secret=${secret}`),
+      new Error(`denied ${uri} for ${email} (${accountId}); secret=${secret}`),
       { code: 13, codeName: "Unauthorized", errorLabels: ["TransientTransactionError"] },
     );
     const limiter = createLimiter(
@@ -525,6 +759,7 @@ test("limiter diagnostics redact MongoDB URIs and account identifiers", async ()
   assert.equal(serialized.includes(uri), false);
   assert.equal(serialized.includes("password"), false);
   assert.equal(serialized.includes(email), false);
+  assert.equal(serialized.includes(accountId), false);
   assert.equal(serialized.includes(secret), false);
 });
 

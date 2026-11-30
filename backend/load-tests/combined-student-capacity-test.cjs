@@ -38,6 +38,8 @@ const RAMP_MS = 60_000;
 const HOLD_MS = 60 * 60 * 1000;
 const HTTP_INTERVAL_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 15_000;
+const DEFAULT_HTTP_P95_TARGET_MS = 2_000;
+const MIN_HTTP_P95_SAMPLES = 5;
 const LOGIN_REQUEST_TIMEOUT_MS = MAX_REQUEST_TIMEOUT_MS;
 const AUTH_BUSY_RETRY_LIMIT = 3;
 const AUTH_BUSY_RETRY_JITTER_MS = 250;
@@ -54,6 +56,9 @@ const CONTROLLED_RECONNECT_PAUSE_MS = 1_000;
 const MONITOR_INTERVAL_MS = 5_000;
 const DEFAULT_PROFILE_NAME = "DEFAULT_150_60_MINUTES";
 const SMOKE_PROFILE_NAME = "SMOKE_20_2_MINUTES";
+const STEP_PROFILE_CLIENTS = [20, 40, 60, 100, 150];
+const STEP_PROFILE_RAMP_MS = 60_000;
+const STEP_PROFILE_HOLD_MS = 2 * 60 * 1000;
 const PROFILES = Object.freeze({
   [DEFAULT_PROFILE_NAME]: Object.freeze({
     name: DEFAULT_PROFILE_NAME,
@@ -75,7 +80,31 @@ const PROFILES = Object.freeze({
     controlledReconnectStartMs: 30_000,
     controlledReconnectSpreadMs: CONTROLLED_RECONNECT_SPREAD_MS,
   }),
+  ...Object.fromEntries(
+    STEP_PROFILE_CLIENTS.map((clients) => {
+      const name = `STEP_${clients}_2_MINUTES`;
+      return [
+        name,
+        Object.freeze({
+          name,
+          clients,
+          rampMs: STEP_PROFILE_RAMP_MS,
+          holdMs: STEP_PROFILE_HOLD_MS,
+          controlledReconnectCount: Math.ceil(
+            (clients * CONTROLLED_RECONNECT_PERCENT) / 100,
+          ),
+          controlledReconnectStartMs: 30_000,
+          controlledReconnectSpreadMs: 10_000,
+        }),
+      ];
+    }),
+  ),
 });
+const COMBINED_CLIENT_COUNTS = Object.freeze(
+  [...new Set(Object.values(PROFILES).map((profile) => profile.clients))].sort(
+    (left, right) => left - right,
+  ),
+);
 const SOCKET_POLICY = {
   attempts: Math.min(
     SOCKET_RECONNECTION_ATTEMPTS,
@@ -90,6 +119,11 @@ const READ_ENDPOINTS = Object.freeze([
   "routes",
   "location",
 ]);
+const ENDPOINT_REPORT_NAMES = Object.freeze({
+  "my-assignment": "GET /api/bus/my-assignment",
+  routes: "GET /api/bus/routes/:busNo",
+  location: "GET /api/bus/location/:busNo",
+});
 const SAFE_LOGIN_RESPONSE_CODES = new Set([
   "INVALID_CREDENTIALS",
   "LOGIN_RATE_LIMITED",
@@ -109,9 +143,14 @@ const SAFE_LOGIN_RESPONSE_ERRORS = new Set([
   "Internal server error",
 ]);
 const SAFE_TRANSPORT_ERROR_CODES = new Set([
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "EPIPE",
   "ECONNRESET",
+  "ECONNABORTED",
   "ETIMEDOUT",
   "EAI_AGAIN",
+  "ENOTFOUND",
   "ECONNREFUSED",
   "UND_ERR_CONNECT_TIMEOUT",
   "UND_ERR_HEADERS_TIMEOUT",
@@ -133,6 +172,10 @@ function resolveRunConfig(env = process.env) {
       `Unknown BTMS_CAPACITY_PROFILE. Choose ${Object.keys(PROFILES).join(" or ")}.`,
     );
   }
+  const httpP95TargetMs =
+    env.BTMS_CAPACITY_HTTP_P95_TARGET_MS === undefined
+      ? DEFAULT_HTTP_P95_TARGET_MS
+      : Number(env.BTMS_CAPACITY_HTTP_P95_TARGET_MS);
   const totalDurationMs =
     profile.rampMs +
     profile.holdMs +
@@ -144,6 +187,7 @@ function resolveRunConfig(env = process.env) {
       (CONTROLLED_RECONNECT_PAUSE_MS + SOCKET_TIMEOUT_MS);
 
   validateCapacityLimits({
+    allowedClientCounts: COMBINED_CLIENT_COUNTS,
     clients: profile.clients,
     rampMs: profile.rampMs,
     holdMs: profile.holdMs,
@@ -170,6 +214,11 @@ function resolveRunConfig(env = process.env) {
     MAX_REQUEST_TIMEOUT_MS,
   );
   validatePositiveSafeInteger(
+    httpP95TargetMs,
+    "HTTP p95 latency target",
+    MAX_REQUEST_TIMEOUT_MS,
+  );
+  validatePositiveSafeInteger(
     totalDurationMs,
     "Total test duration",
     MAX_TEST_DURATION_MS,
@@ -183,6 +232,7 @@ function resolveRunConfig(env = process.env) {
     holdMs: profile.holdMs,
     httpIntervalMs: HTTP_INTERVAL_MS,
     requestTimeoutMs: REQUEST_TIMEOUT_MS,
+    httpP95TargetMs,
     loginTimeoutMs: LOGIN_REQUEST_TIMEOUT_MS,
     loginSequenceDeadlineMs: LOGIN_SEQUENCE_DEADLINE_MS,
     authBusyRetryLimit: AUTH_BUSY_RETRY_LIMIT,
@@ -247,12 +297,29 @@ function isValidAssignment(snapshot) {
   );
 }
 
+function isValidSocketAssignment(snapshot) {
+  return (
+    isValidAssignment(snapshot) &&
+    typeof snapshot.assignedBusId === "string" &&
+    snapshot.assignedBusId.length > 0 &&
+    snapshot.assignedRoom === `assigned_bus_${snapshot.assignedBusId}` &&
+    snapshot.roomJoined === true &&
+    Number.isFinite(Date.parse(snapshot.roomJoinedAt || ""))
+  );
+}
+
 function isPublisherLocationEvent(payload) {
   const providerTimestamp = Date.parse(payload?.providerTimestamp || "");
+  const publishedAt = Date.parse(payload?.publishedAt || "");
   const version = payload?.locationVersion;
   return (
     typeof payload?.eventId === "string" &&
     payload.eventId.length > 0 &&
+    typeof payload?.busId === "string" &&
+    payload.busId.length > 0 &&
+    Array.isArray(payload?.targetRooms) &&
+    payload.targetRooms.includes(`assigned_bus_${payload.busId}`) &&
+    Number.isFinite(publishedAt) &&
     (typeof version === "string" ||
       (typeof version === "number" && Number.isFinite(version))) &&
     Number.isFinite(providerTimestamp) &&
@@ -263,6 +330,7 @@ function isPublisherLocationEvent(payload) {
 function isGpsPublisherEvent(payload) {
   return (
     isPublisherLocationEvent(payload) &&
+    payload.source === "gps" &&
     payload.is_online === true &&
     Number.isFinite(payload.latitude) &&
     payload.latitude >= -90 &&
@@ -271,6 +339,129 @@ function isGpsPublisherEvent(payload) {
     payload.longitude >= -180 &&
     payload.longitude <= 180
   );
+}
+
+function getAssignmentAt(session, timestampMs) {
+  let assignment = null;
+  for (const entry of session.assignmentHistory || []) {
+    if (entry.confirmedAtMs > timestampMs) break;
+    assignment = entry;
+  }
+  return assignment;
+}
+
+function isConnectedAt(session, timestampMs) {
+  return (session.connectionHistory || []).some(
+    (interval) => {
+      const offsetMs = Number.isFinite(interval.serverClockOffsetMs)
+        ? interval.serverClockOffsetMs
+        : 0;
+      const connectedAtMs = interval.connectedAtMs + offsetMs;
+      const disconnectedAtMs =
+        interval.disconnectedAtMs === null
+          ? null
+          : interval.disconnectedAtMs + offsetMs;
+      return (
+        connectedAtMs <= timestampMs &&
+        (disconnectedAtMs === null || disconnectedAtMs >= timestampMs)
+      );
+    },
+  );
+}
+
+function evaluateGpsDelivery(sessions, gpsEvents, invalidLocationEvents = 0) {
+  const eventValues =
+    gpsEvents instanceof Map ? [...gpsEvents.values()] : gpsEvents || [];
+  const events = eventValues.map((event) => {
+    const publicationTimesMs = [...event.publicationTimesMs].sort(
+      (left, right) => left - right,
+    );
+    const expectedRecipients = sessions
+      .filter((session) =>
+        publicationTimesMs.some((publishedAtMs) => {
+          const assignment = getAssignmentAt(session, publishedAtMs);
+          return (
+            assignment?.assignedBusId === event.busId &&
+            assignment.roomJoined &&
+            isConnectedAt(session, publishedAtMs)
+          );
+        }),
+      )
+      .map((session) => session.clientLabel)
+      .sort();
+    const actualRecipients = [...event.actualRecipients].sort();
+    const expectedSet = new Set(expectedRecipients);
+    const actualSet = new Set(actualRecipients);
+    const missingEligibleRecipients = expectedRecipients.filter(
+      (client) => !actualSet.has(client),
+    );
+    const unexpectedRecipients = actualRecipients.filter(
+      (client) => !expectedSet.has(client),
+    );
+    return {
+      eventId: event.eventId,
+      busId: event.busId,
+      locationVersion: event.locationVersion,
+      providerTimestamp: event.providerTimestamp,
+      targetRooms: event.targetRooms,
+      publishedAt:
+        publicationTimesMs.length > 0
+          ? new Date(publicationTimesMs[0]).toISOString()
+          : null,
+      publicationAttemptsObserved: publicationTimesMs.length,
+      expectedConnectedRecipients: expectedRecipients.length,
+      expectedRecipientClients: expectedRecipients,
+      actualRecipients: actualRecipients.length,
+      actualRecipientClients: actualRecipients,
+      missingEligibleRecipients,
+      unexpectedRecipients,
+      deliveryResult:
+        expectedRecipients.length === 0
+          ? unexpectedRecipients.length > 0
+            ? "FAIL"
+            : "NO_ELIGIBLE_RECIPIENTS"
+          : missingEligibleRecipients.length === 0 &&
+              unexpectedRecipients.length === 0
+            ? "PASS"
+            : "FAIL",
+    };
+  });
+  const eligibleEvents = events.filter(
+    (event) => event.expectedConnectedRecipients > 0,
+  );
+  const pass =
+    eligibleEvents.length > 0 &&
+    invalidLocationEvents === 0 &&
+    events.every(
+      (event) =>
+        event.deliveryResult === "PASS" ||
+        event.deliveryResult === "NO_ELIGIBLE_RECIPIENTS",
+    );
+  const missingClients = [
+    ...new Set(
+      events.flatMap((event) => event.missingEligibleRecipients),
+    ),
+  ].sort();
+  return {
+    status:
+      events.length === 0
+        ? "NOT_TESTED"
+        : eligibleEvents.length === 0
+          ? "NO_ELIGIBLE_EVENTS"
+          : "TESTED",
+    outcome:
+      events.length === 0
+        ? "NOT_TESTED"
+        : eligibleEvents.length === 0
+          ? "INCONCLUSIVE"
+          : pass
+            ? "PASS"
+            : "FAIL",
+    pass: eligibleEvents.length === 0 ? null : pass,
+    events,
+    eligibleEventsEvaluated: eligibleEvents.length,
+    studentsMissingEligibleGpsDelivery: missingClients,
+  };
 }
 
 function readEndpointFor(clientIndex, cycle, busNo) {
@@ -391,6 +582,7 @@ function createMetrics() {
     httpCancellations: 0,
     httpFailureDetails: [],
     httpLatencies: [],
+    httpLatenciesByEndpoint: Object.create(null),
     socketConnections: 0,
     socketConnectionFailures: 0,
     unexpectedDisconnections: 0,
@@ -403,6 +595,49 @@ function createMetrics() {
     receivedGpsPublisherEvents: 0,
     invalidLocationEvents: 0,
     clientsWithGpsEvents: 0,
+    gpsEvents: new Map(),
+  };
+}
+
+function evaluateHttpLatency(
+  latenciesByEndpoint,
+  targetP95Ms,
+  minimumSamples = MIN_HTTP_P95_SAMPLES,
+) {
+  const endpoints = Object.fromEntries(
+    READ_ENDPOINTS.map((endpoint) => {
+      const latency = summarizeLatencies(
+        latenciesByEndpoint[endpoint] || [],
+      );
+      const status =
+        latency.count < minimumSamples
+          ? "INCONCLUSIVE"
+          : latency.p95Ms <= targetP95Ms
+            ? "PASS"
+            : "FAIL";
+      return [
+        ENDPOINT_REPORT_NAMES[endpoint],
+        {
+          ...latency,
+          status,
+        },
+      ];
+    }),
+  );
+  const endpointStatuses = Object.values(endpoints).map(
+    (endpoint) => endpoint.status,
+  );
+  const status = endpointStatuses.includes("FAIL")
+    ? "FAIL"
+    : endpointStatuses.includes("INCONCLUSIVE")
+      ? "INCONCLUSIVE"
+      : "PASS";
+  return {
+    targetP95Ms,
+    minimumSuccessfulSamplesPerEndpoint: minimumSamples,
+    status,
+    pass: status === "PASS",
+    endpoints,
   };
 }
 
@@ -569,7 +804,11 @@ function createSession({
     socket,
     assignment: null,
     connectionCount: 0,
+    serverClockOffsetMs: null,
+    connectionHistory: [],
+    assignmentHistory: [],
     locationEvents: 0,
+    receivedGpsEventIds: new Set(),
     firstGpsEventAt: null,
     reconnectInProgress: false,
     intentionalCleanup: false,
@@ -580,16 +819,50 @@ function createSession({
   socket.on("connect", () => {
     session.connectionCount += 1;
     metrics.socketConnections += 1;
+    session.connectionHistory.push({
+      connectedAtMs: Date.now(),
+      disconnectedAtMs: null,
+      serverClockOffsetMs: null,
+    });
   });
   socket.on("connect_error", () => {
     metrics.socketConnectionFailures += 1;
   });
   socket.on("assigned-bus-update", (snapshot) => {
-    if (!isValidAssignment(snapshot)) {
+    if (!isValidSocketAssignment(snapshot)) {
       metrics.invalidAssignments += 1;
       return;
     }
     session.assignment = snapshot;
+    const confirmedAtLocalMs = Date.now();
+    const confirmedAtMs = Date.parse(snapshot.roomJoinedAt);
+    session.serverClockOffsetMs = confirmedAtMs - confirmedAtLocalMs;
+    const activeConnection = [...session.connectionHistory]
+      .reverse()
+      .find((interval) => interval.disconnectedAtMs === null);
+    if (activeConnection) {
+      activeConnection.serverClockOffsetMs = session.serverClockOffsetMs;
+    }
+    for (const event of metrics.gpsEvents.values()) {
+      if (!Number.isFinite(event.firstObservedServerClockOffsetMs)) {
+        event.firstObservedServerClockOffsetMs =
+          session.serverClockOffsetMs;
+      }
+    }
+    session.assignmentHistory.push({
+      assignedBusId: snapshot.assignedBusId,
+      assignedBusNo: snapshot.busNo,
+      assignedRoom: snapshot.assignedRoom,
+      roomJoined: snapshot.roomJoined,
+      confirmedAtMs,
+      roomJoinedAt: snapshot.roomJoinedAt,
+      confirmedAtLocalMs,
+      source: session.reconnectInProgress
+        ? "controlled_reconnect"
+        : session.connectionCount > 1
+          ? "socket_reconnect"
+          : "initial_socket",
+    });
     metrics.assignmentConfirmations += 1;
   });
   socket.on("locationUpdate", (payload) => {
@@ -598,17 +871,46 @@ function createSession({
       return;
     }
     metrics.receivedPublisherLocationEvents += 1;
-    if (!payload.is_online) return;
+    if (payload.source !== "gps" || !payload.is_online) return;
     if (!isGpsPublisherEvent(payload)) {
       metrics.invalidLocationEvents += 1;
       return;
     }
+    const publishedAtMs = Date.parse(payload.publishedAt);
+    let event = metrics.gpsEvents.get(payload.eventId);
+    if (!event) {
+      event = {
+        eventId: payload.eventId,
+        busId: payload.busId,
+        locationVersion: String(payload.locationVersion),
+        providerTimestamp: payload.providerTimestamp,
+        targetRooms: [...payload.targetRooms],
+        publicationTimesMs: new Set(),
+        actualRecipients: new Set(),
+        firstObservedServerClockOffsetMs: session.serverClockOffsetMs,
+      };
+      metrics.gpsEvents.set(payload.eventId, event);
+    } else if (
+      event.busId !== payload.busId ||
+      event.locationVersion !== String(payload.locationVersion) ||
+      JSON.stringify(event.targetRooms) !== JSON.stringify(payload.targetRooms)
+    ) {
+      metrics.invalidLocationEvents += 1;
+      return;
+    }
+    event.publicationTimesMs.add(publishedAtMs);
+    event.actualRecipients.add(session.clientLabel);
+    session.receivedGpsEventIds.add(payload.eventId);
     if (session.locationEvents === 0) metrics.clientsWithGpsEvents += 1;
     session.locationEvents += 1;
     session.firstGpsEventAt ||= Date.now();
     metrics.receivedGpsPublisherEvents += 1;
   });
   socket.on("disconnect", (reason) => {
+    const activeConnection = [...session.connectionHistory]
+      .reverse()
+      .find((interval) => interval.disconnectedAtMs === null);
+    if (activeConnection) activeConnection.disconnectedAtMs = Date.now();
     if (session.intentionalCleanup) return;
     if (session.reconnectInProgress && reason === "io client disconnect") {
       metrics.controlledDisconnects += 1;
@@ -637,7 +939,7 @@ function waitForAssignment(session, timeoutMs, signal) {
     };
     const onAssignment = (snapshot) => {
       if (!connected) return;
-      if (!isValidAssignment(snapshot)) {
+      if (!isValidSocketAssignment(snapshot)) {
         finish(new Error("Student did not receive a valid assigned-bus confirmation."));
       } else {
         finish(null, snapshot);
@@ -1045,6 +1347,39 @@ function sanitizeResponseBodyExcerpt(data, rawBodyText = null) {
   }
 }
 
+function sanitizedErrorCode(value) {
+  return typeof value === "string" && SAFE_TRANSPORT_ERROR_CODES.has(value)
+    ? value
+    : null;
+}
+
+function getSanitizedErrorCauses(error) {
+  const causes = [];
+  const seen = new Set();
+  let current = error?.cause;
+  while (
+    current &&
+    typeof current === "object" &&
+    causes.length < 4 &&
+    !seen.has(current)
+  ) {
+    seen.add(current);
+    causes.push({
+      errorName:
+        typeof current.name === "string"
+          ? sanitizeHttpDiagnosticText(current.name).slice(0, 80)
+          : null,
+      errorMessage:
+        typeof current.message === "string"
+          ? sanitizeHttpDiagnosticText(current.message).slice(0, 300)
+          : null,
+      systemErrorCode: sanitizedErrorCode(current.code),
+    });
+    current = current.cause;
+  }
+  return causes;
+}
+
 function createHttpFailureDetail({
   session,
   endpoint,
@@ -1067,6 +1402,8 @@ function createHttpFailureDetail({
     elapsedTestMs: Math.max(0, Math.round(failedAt - testStartedAt)),
     requestDurationMs: Math.max(0, Math.round(failedAt - requestStartedAt)),
     httpStatus: Number.isInteger(response?.status) ? response.status : null,
+    responseReceived: Boolean(response),
+    cancelled: failureType === "cancellation",
     statusText:
       typeof response?.statusText === "string"
         ? sanitizeHttpDiagnosticText(response.statusText).slice(0, 120)
@@ -1079,6 +1416,11 @@ function createHttpFailureDetail({
       error && typeof error.message === "string"
         ? sanitizeHttpDiagnosticText(error.message).slice(0, 500)
         : null,
+    errorCode: sanitizedErrorCode(error?.code),
+    systemErrorCode: sanitizedErrorCode(
+      error?.cause?.code || error?.code,
+    ),
+    nestedErrorCauses: getSanitizedErrorCauses(error),
     failureType,
     secondaryToFailure: failureType === "cancellation",
   };
@@ -1160,7 +1502,6 @@ async function requestReadOnlyEndpoint({
     response = result.response;
     data = result.data;
     responseBodyText = result.responseBodyText;
-    metrics.httpLatencies.push(performance.now() - startedAt);
     if (signal.aborted) {
       const cancellation = new Error(
         "Request completed after the runner had stopped.",
@@ -1180,6 +1521,11 @@ async function requestReadOnlyEndpoint({
       invalidResponse.name = "HttpResponseError";
       throw invalidResponse;
     }
+    const latencyMs = performance.now() - startedAt;
+    metrics.httpLatencies.push(latencyMs);
+    (metrics.httpLatenciesByEndpoint[endpoint.endpoint] ||= []).push(
+      latencyMs,
+    );
   } catch (error) {
     const failureType =
       signal.aborted && error?.name !== "TimeoutError"
@@ -1317,14 +1663,72 @@ async function controlledReconnect({
   }
 }
 
-function publicClientResults(sessions) {
-  return sessions.map((session) => ({
-    client: session.clientLabel,
-    assignmentConfirmed: isValidAssignment(session.assignment),
-    socketConnections: session.connectionCount,
-    readOnlyRequests: session.readRequests,
-    receivedGpsPublisherEvents: session.locationEvents,
-  }));
+function publicClientResults(sessions, gpsDelivery) {
+  return sessions.map((session) => {
+    const expectedEvents = gpsDelivery.events.filter((event) =>
+      event.expectedRecipientClients.includes(session.clientLabel),
+    );
+    const missedExpectedEvents = expectedEvents.filter(
+      (event) => !event.actualRecipientClients.includes(session.clientLabel),
+    );
+    const unexpectedEvent = gpsDelivery.events.some(
+      (event) =>
+        event.actualRecipientClients.includes(session.clientLabel) &&
+        !event.expectedRecipientClients.includes(session.clientLabel),
+    );
+    const uniqueAssignedBusIds = new Set(
+      session.assignmentHistory.map((entry) => entry.assignedBusId),
+    );
+    const latestAssignment = session.assignmentHistory.at(-1) || null;
+    return {
+      client: session.clientLabel,
+      assignedBusId: session.assignment?.assignedBusId || null,
+      assignedBusNo: session.assignment?.busNo || null,
+      assignedRoom: session.assignment?.assignedRoom || null,
+      assignmentConfirmed: isValidSocketAssignment(session.assignment),
+      assignmentConfirmationSource: latestAssignment?.source || null,
+      roomJoinConfirmed: session.assignment?.roomJoined === true,
+      assignmentChangedDuringRun: uniqueAssignedBusIds.size > 1,
+      assignmentHistory: session.assignmentHistory.map((entry) => ({
+        assignedBusId: entry.assignedBusId,
+        assignedBusNo: entry.assignedBusNo,
+        assignedRoom: entry.assignedRoom,
+        roomJoined: entry.roomJoined,
+        confirmedAt: entry.roomJoinedAt,
+        source: entry.source,
+      })),
+      socketConnections: session.connectionCount,
+      connectionHistory: session.connectionHistory.map((interval) => {
+        const offsetMs = Number.isFinite(interval.serverClockOffsetMs)
+          ? interval.serverClockOffsetMs
+          : 0;
+        return {
+          connectedAt: new Date(
+            interval.connectedAtMs + offsetMs,
+          ).toISOString(),
+          disconnectedAt:
+            interval.disconnectedAtMs === null
+              ? null
+              : new Date(
+                  interval.disconnectedAtMs + offsetMs,
+                ).toISOString(),
+        };
+      }),
+      readOnlyRequests: session.readRequests,
+      receivedGpsPublisherEvents: session.locationEvents,
+      receivedGpsEventIds: [...session.receivedGpsEventIds].sort(),
+      expectedGpsEventCount: expectedEvents.length,
+      actualGpsEventCount: expectedEvents.length - missedExpectedEvents.length,
+      gpsDeliveryResult:
+        expectedEvents.length === 0
+          ? unexpectedEvent
+            ? "FAIL"
+            : "NOT_ELIGIBLE"
+          : missedExpectedEvents.length === 0 && !unexpectedEvent
+            ? "PASS"
+            : "FAIL",
+    };
+  });
 }
 
 async function runCombinedCapacityTest({
@@ -1351,6 +1755,7 @@ async function runCombinedCapacityTest({
     throw new Error("The combined runner configuration must match a fixed profile.");
   }
   validateCapacityLimits({
+    allowedClientCounts: COMBINED_CLIENT_COUNTS,
     clients: config.clients,
     rampMs: config.rampMs,
     holdMs: config.holdMs,
@@ -1400,6 +1805,11 @@ async function runCombinedCapacityTest({
     MAX_REQUEST_TIMEOUT_MS,
   );
   validatePositiveSafeInteger(
+    config.httpP95TargetMs,
+    "HTTP p95 latency target",
+    MAX_REQUEST_TIMEOUT_MS,
+  );
+  validatePositiveSafeInteger(
     config.httpIntervalMs,
     "HTTP interval",
     MAX_HOLD_MS,
@@ -1427,6 +1837,7 @@ async function runCombinedCapacityTest({
   let stopReason = null;
   let fatalError = null;
   let holdStartedAt = null;
+  let holdEndedAt = null;
   let holdCompleted = false;
   let cleanupCompleted = false;
   let activeAtEnd = 0;
@@ -1435,6 +1846,9 @@ async function runCombinedCapacityTest({
     if (stopController.signal.aborted) return;
     stopReason = reason;
     stopError = cause instanceof Error ? cause : new Error(reason);
+    if (holdStartedAt !== null && holdEndedAt === null) {
+      holdEndedAt = Date.now();
+    }
     stopController.abort(stopError);
     logger.error(`Combined capacity test stopping: ${reason}`);
   };
@@ -1487,7 +1901,9 @@ async function runCombinedCapacityTest({
     if (startupFailure) throw startupFailure.reason;
     if (
       sessions.length !== config.clients ||
-      sessions.filter((session) => isValidAssignment(session.assignment)).length !==
+      sessions.filter((session) =>
+        isValidSocketAssignment(session.assignment),
+      ).length !==
         config.clients ||
       sessions.filter((session) => session.socket.connected).length !==
         config.clients
@@ -1546,23 +1962,32 @@ async function runCombinedCapacityTest({
         requestStop("A student socket was not connected during the hold.");
         break;
       }
-      const gpsFeedTested = metrics.receivedPublisherLocationEvents > 0;
-      const missingGpsDelivery =
-        gpsFeedTested &&
-        sessions.some(
-          (session) =>
-            session.locationEvents === 0 &&
-            Date.now() - holdStartedAt >= config.gpsEventTimeoutMs,
-        );
+      const gpsEvaluation = evaluateGpsDelivery(
+        sessions,
+        metrics.gpsEvents,
+        metrics.invalidLocationEvents,
+      );
+      const missingGpsDelivery = gpsEvaluation.events.some((eventResult) => {
+        if (eventResult.missingEligibleRecipients.length === 0) return false;
+        const event = metrics.gpsEvents.get(eventResult.eventId);
+        if (!event || event.publicationTimesMs.size === 0) return false;
+        const firstPublishedAtMs = Math.min(...event.publicationTimesMs);
+        const serverNowMs =
+          Date.now() + (event.firstObservedServerClockOffsetMs || 0);
+        return serverNowMs - firstPublishedAtMs >= config.gpsEventTimeoutMs;
+      });
       if (missingGpsDelivery) {
         requestStop(
-          "One or more assigned-bus rooms received no valid GPS publisher event within the delivery window.",
+          "An eligible assigned-bus recipient did not receive an actual GPS publisher event within the delivery window.",
         );
         break;
       }
     }
     holdCompleted =
       !stopController.signal.aborted && Date.now() >= holdDeadline;
+    if (holdStartedAt !== null && holdEndedAt === null) {
+      holdEndedAt = holdCompleted ? holdDeadline : Date.now();
+    }
     await Promise.all([...readTasks, ...reconnectTasks]);
     if (stopController.signal.aborted) throw new Error(stopReason);
   } catch (error) {
@@ -1583,21 +2008,33 @@ async function runCombinedCapacityTest({
     processRef.removeListener("SIGTERM", onSigterm);
   }
 
-  const clients = publicClientResults(sessions);
-  const allClientsReceivedGps =
-    sessions.length === config.clients &&
-    sessions.every((session) => session.locationEvents > 0);
-  const gpsFeedTested = metrics.receivedPublisherLocationEvents > 0;
-  const gpsDeliveryPassed =
-    gpsFeedTested &&
-    allClientsReceivedGps &&
-    metrics.invalidLocationEvents === 0;
+  const gpsEvaluation = evaluateGpsDelivery(
+    sessions,
+    metrics.gpsEvents,
+    metrics.invalidLocationEvents,
+  );
+  const httpLatencyEvaluation = evaluateHttpLatency(
+    metrics.httpLatenciesByEndpoint,
+    config.httpP95TargetMs,
+  );
+  const httpPassed =
+    metrics.httpFailures === 0 && httpLatencyEvaluation.pass;
+  const clients = publicClientResults(sessions, gpsEvaluation);
+  if (!stopReason && holdCompleted && gpsEvaluation.pass !== true) {
+    stopReason =
+      gpsEvaluation.status === "NOT_TESTED"
+        ? "The requested hold completed without an actual GPS publisher event."
+        : gpsEvaluation.status === "NO_ELIGIBLE_EVENTS"
+          ? "The requested hold completed without a GPS publisher event for an eligible connected student."
+          : "The requested hold completed, but eligible GPS delivery criteria were not met.";
+  }
+  const endedAt = Date.now();
   const socketsPassed =
     sessions.length === config.clients &&
     sessions.every(
       (session) =>
         session.connectionCount >= 1 &&
-        isValidAssignment(session.assignment),
+        isValidSocketAssignment(session.assignment),
     ) &&
     activeAtEnd === config.clients &&
     metrics.unexpectedDisconnections === 0 &&
@@ -1611,22 +2048,26 @@ async function runCombinedCapacityTest({
     metrics.loginCancellations === 0 &&
     metrics.loginSequenceCancellations === 0 &&
     metrics.successfulLoginResponses === config.clients &&
-    metrics.httpFailures === 0 &&
+    httpPassed &&
     metrics.invalidAssignments === 0 &&
-    (!gpsFeedTested || gpsDeliveryPassed) &&
+    gpsEvaluation.pass === true &&
     socketsPassed;
   const report = {
     test: "combined_authenticated_student_http_socket_capacity",
     profile: config.profile,
-    generatedAt: new Date().toISOString(),
+    testStartedAt: new Date(startedAt).toISOString(),
+    testEndedAt: new Date(endedAt).toISOString(),
+    generatedAt: new Date(endedAt).toISOString(),
     targetHostname: new URL(config.baseUrl).hostname,
     plannedStudents: config.clients,
     uniqueAccountsUsed: selectedAccounts.length,
     rampDurationMs: config.rampMs,
     requestedHoldDurationMs: config.holdMs,
-    actualHoldDurationMs: holdStartedAt
-      ? Math.max(0, Date.now() - holdStartedAt)
-      : 0,
+    plannedHoldDurationMs: config.holdMs,
+    actualHoldDurationMs:
+      holdStartedAt !== null && holdEndedAt !== null
+        ? Math.max(0, holdEndedAt - holdStartedAt)
+        : 0,
     holdStartedOnlyAfterAllAssignmentsConfirmed: holdStartedAt !== null,
     holdCompleted,
     authentication: {
@@ -1660,8 +2101,11 @@ async function runCombinedCapacityTest({
     },
     http: {
       requestTimeoutMs: config.requestTimeoutMs,
+      p95TargetMs: config.httpP95TargetMs,
+      minimumSuccessfulSamplesPerEndpoint: MIN_HTTP_P95_SAMPLES,
       readOnlyRequestCount: metrics.httpRequests,
       failures: metrics.httpFailures,
+      independentFailures: metrics.httpFailures,
       cancelledRequests: metrics.httpCancellations,
       failureDetails: metrics.httpFailureDetails,
       methodsDuringHold: ["GET"],
@@ -1670,7 +2114,11 @@ async function runCombinedCapacityTest({
         "GET /api/bus/routes/:busNo",
         "GET /api/bus/location/:busNo",
       ],
-      latencyMs: summarizeLatencies(metrics.httpLatencies),
+      reliabilityOutcome: metrics.httpFailures > 0
+        ? "FAIL"
+        : httpLatencyEvaluation.status,
+      latencyAcceptance: httpLatencyEvaluation,
+      endpointLatency: httpLatencyEvaluation.endpoints,
     },
     sockets: {
       connectionEvents: metrics.socketConnections,
@@ -1688,29 +2136,42 @@ async function runCombinedCapacityTest({
       activeConnectionsAtEnd: activeAtEnd,
     },
     gpsDelivery: {
-      status: gpsFeedTested ? "TESTED" : "NOT_TESTED",
-      outcome: !gpsFeedTested
-        ? "NOT_TESTED"
-        : gpsDeliveryPassed
-          ? "PASS"
-          : "FAIL",
-      pass: gpsFeedTested ? gpsDeliveryPassed : null,
-      unavailableReason: gpsFeedTested
-        ? null
-        : "No valid GPS publisher-shaped locationUpdate event was received; GPS delivery was not evaluated.",
+      status: gpsEvaluation.status,
+      outcome: gpsEvaluation.outcome,
+      pass: gpsEvaluation.pass,
+      unavailableReason:
+        gpsEvaluation.status === "NOT_TESTED"
+          ? "No actual provider-sourced GPS publisher event was received."
+          : gpsEvaluation.status === "NO_ELIGIBLE_EVENTS"
+            ? "Publisher events were received, but none targeted an eligible connected student's assigned bus."
+            : null,
       publisherLocationEventsReceived:
         metrics.receivedPublisherLocationEvents,
       actualGpsPublisherEventsReceived: metrics.receivedGpsPublisherEvents,
+      uniqueGpsPublisherEventsObserved: metrics.gpsEvents.size,
       invalidLocationEventsIgnored: metrics.invalidLocationEvents,
       studentsReceivingActualGpsEvents: metrics.clientsWithGpsEvents,
-      studentsWithoutActualGpsEvents: gpsFeedTested
-        ? sessions.filter((session) => session.locationEvents === 0).length
-        : null,
+      eligibleEventsEvaluated: gpsEvaluation.eligibleEventsEvaluated,
+      studentsWithNoEligibleGpsEvents: clients.filter(
+        (client) => client.expectedGpsEventCount === 0,
+      ).length,
+      studentsMissingEligibleGpsDelivery:
+        gpsEvaluation.studentsMissingEligibleGpsDelivery,
+      events: gpsEvaluation.events,
     },
     gpsDeliveryEvidence:
-      "Counted only received locationUpdate socket events containing eventId, locationVersion, providerTimestamp, online status, and valid coordinates. Student sockets use the server-resolved assigned_bus_<id> room; no location event is synthesized or requested by the runner.",
+      "Counted only received provider-sourced locationUpdate events with eventId, busId, locationVersion, providerTimestamp, publication time, target rooms, online status, and valid coordinates. Expected recipients are connected students with a server-confirmed room join for that bus at publication time. No location event is synthesized or requested by the runner.",
+    resourceObservations: {
+      status: "NOT_CAPTURED",
+      renderCpuPercent: null,
+      renderMemoryBytes: null,
+      renderInstanceRestarts: null,
+      mongoCommandLatencyMs: null,
+      reason:
+        "The runner does not have access to Render or MongoDB monitoring APIs; collect those observations separately.",
+    },
     clients,
-    elapsedDurationMs: Date.now() - startedAt,
+    elapsedDurationMs: endedAt - startedAt,
     stopReason,
     fatalError,
     cleanupCompleted,
@@ -1758,6 +2219,9 @@ module.exports = {
   CLIENTS,
   CONTROLLED_RECONNECT_COUNT,
   DEFAULT_PROFILE_NAME,
+  DEFAULT_HTTP_P95_TARGET_MS,
+  evaluateHttpLatency,
+  evaluateGpsDelivery,
   HOLD_MS,
   HTTP_INTERVAL_MS,
   LOGIN_REQUEST_TIMEOUT_MS,
@@ -1766,6 +2230,7 @@ module.exports = {
   isGpsPublisherEvent,
   isPublisherLocationEvent,
   isValidAssignment,
+  isValidSocketAssignment,
   readEndpointFor,
   resolveRunConfig,
   runCombinedCapacityTest,

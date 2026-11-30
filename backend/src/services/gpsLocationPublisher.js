@@ -166,6 +166,9 @@ function createGpsLocationPublisher({
       ...buildLocationPayload(location, staleThresholdMs),
       locationVersion: version,
       eventId: `${String(location._id)}:${version}`,
+      busId: location.bus_id == null ? null : String(location.bus_id),
+      targetRooms: rooms,
+      publishedAt: new Date().toISOString(),
     };
     if (publishEvent) {
       await publishEvent(rooms, "locationUpdate", payload);

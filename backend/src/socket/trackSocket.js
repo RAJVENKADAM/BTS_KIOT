@@ -7,7 +7,7 @@ const normalizeBusNumber = require("../utils/normalizeBusNumber");
 const { logSafeError } = require("../utils/safeErrorLog");
 const { logSocketDiagnostic } = require("../utils/socketDiagnostics");
 const {
-  getPublicAssignmentSnapshot,
+  getSocketAssignmentConfirmation,
   resolveStudentAssignment,
 } = require("../services/studentBusAssignment");
 
@@ -109,6 +109,7 @@ function registerTrackSocketHandlers({
               assignment.assignmentStatus === "assigned"
                 ? String(assignment.effectiveBus?._id || "")
                 : "";
+            let roomJoinedAt = null;
             const assignedRooms = [...socket.rooms].filter((room) =>
               room.startsWith("assigned_bus_"),
             );
@@ -119,6 +120,7 @@ function registerTrackSocketHandlers({
             );
             if (authorizedBusId) {
               await socket.join(`assigned_bus_${authorizedBusId}`);
+              roomJoinedAt = new Date().toISOString();
             }
             const confirmed = await resolveStudentAssignmentFn(
               authenticatedUserId,
@@ -131,8 +133,11 @@ function registerTrackSocketHandlers({
             if (confirmedBusId === authorizedBusId) {
               socket.emit(
                 "assigned-bus-update",
-                confirmed.publicSnapshot ||
-                  getPublicAssignmentSnapshot(confirmed),
+                getSocketAssignmentConfirmation(
+                  confirmed,
+                  socket,
+                  roomJoinedAt,
+                ),
               );
               return;
             }

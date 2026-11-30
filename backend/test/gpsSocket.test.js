@@ -49,6 +49,7 @@ test("durable publisher emits one versioned event to the union of relevant rooms
   ]);
   const record = {
     _id: "bus-live-4",
+    bus_id: "bus-live-4",
     publicationPending: true,
     publicationRooms: ["assigned_bus_bus-live-4", "preview_4"],
     publicationPreviewNumber: "4",
@@ -93,6 +94,7 @@ test("durable publisher emits one versioned event to the union of relevant rooms
   assert.deepEqual(
     Object.keys(emissions[0].payload).sort(),
     [
+      "busId",
       "gpsOfflineThresholdMs",
       "eventId",
       "is_online",
@@ -103,14 +105,22 @@ test("durable publisher emits one versioned event to the union of relevant rooms
       "longitude",
       "previewNumber",
       "providerTimestamp",
+      "publishedAt",
       "source",
       "speed",
       "status",
+      "targetRooms",
     ].sort(),
   );
   assert.equal(emissions[0].payload.gpsOfflineThresholdMs, 180_000);
   assert.equal(emissions[0].payload.eventId, "bus-live-4:4");
   assert.equal(emissions[0].payload.locationVersion, "4");
+  assert.equal(emissions[0].payload.busId, "bus-live-4");
+  assert.deepEqual(emissions[0].payload.targetRooms, [
+    "assigned_bus_bus-live-4",
+    "preview_4",
+  ]);
+  assert.ok(Number.isFinite(Date.parse(emissions[0].payload.publishedAt)));
 });
 
 test("legacy socket location request uses projected lean reads and preserves event fields", async () => {

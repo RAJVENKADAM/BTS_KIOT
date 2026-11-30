@@ -19,12 +19,16 @@ bypass. No production load test is authorized by this documentation.
   students. Active clients log in once per unique account and reuse JWTs for
   separate sockets; the login scenario sends one login per virtual client and
   cycles through fixture accounts.
-- `combined-student-capacity-test.cjs` runs one of two fixed combined profiles.
+- `combined-student-capacity-test.cjs` runs a fixed combined profile.
   With `BTMS_CAPACITY_PROFILE` unset, it uses the default: 150 unique accounts,
   a 60-second ramp, and a 60-minute hold after all students have authenticated,
   connected, and received their assigned-bus confirmation. Set
   `BTMS_CAPACITY_PROFILE=SMOKE_20_2_MINUTES` to select the smoke profile: 20
   unique accounts, a 10-second ramp, and a 2-minute hold.
+  `STEP_20_2_MINUTES`, `STEP_40_2_MINUTES`, `STEP_60_2_MINUTES`,
+  `STEP_100_2_MINUTES`, and `STEP_150_2_MINUTES` are the comparable
+  2-minute capacity-screen profiles; they use a 60-second ramp and reconnect
+  5% of their clients.
   Login POSTs use a bounded 120-second timeout; periodic authenticated GETs
   retain their 15-second timeout. Exact HTTP 503 responses with code
   `AUTH_BUSY` are retried up to three times within a 120-second per-student
@@ -33,8 +37,16 @@ bypass. No production load test is authorized by this documentation.
   failures are not retried. Reports separate logical students from physical
   login POSTs, retain the AUTH_BUSY/backpressure counts, and include each
   successful student's initial-attempt-to-login duration and percentile
-  summary. A transient AUTH_BUSY followed by success remains visible in the
-  report and is not counted as a final login failure.
+  summary. Read-only HTTP latency is reported separately for each endpoint,
+  including p50, p90, p95, p99, maximum, and successful sample count. Each
+  endpoint needs at least five successful samples and must have p95 at or
+  below 2,000 ms; otherwise its latency result is INCONCLUSIVE or FAIL, and the
+  overall run cannot pass. Any independent HTTP failure fails HTTP reliability
+  regardless of latency. The target can be configured with
+  `BTMS_CAPACITY_HTTP_P95_TARGET_MS`; keep it at 2000 for every profile in one
+  capacity campaign and do not adjust it to make a run pass. A transient
+  AUTH_BUSY followed by success remains visible in the report and is not
+  counted as a final login failure.
   During the hold each client makes one authenticated GET per minute, rotating
   through `/api/bus/my-assignment`, `/api/bus/routes/:busNo`, and
   `/api/bus/location/:busNo`. It intentionally does not use the admin-only
@@ -43,18 +55,22 @@ bypass. No production load test is authorized by this documentation.
   profile, 1 in smoke). The smoke reconnect begins 30 seconds into the hold.
   Location
   delivery is counted only when a client actually receives `locationUpdate`
-  with the GPS publisher's event ID, location version, provider timestamp,
-  online state, and valid coordinates. Student sockets are authorized and
+  with the GPS publisher's event ID, bus ID, target room, location version,
+  provider timestamp, online state, and valid coordinates. For each event, the
+  runner compares actual recipients with connected clients whose server-
+  confirmed assigned-bus room matches the event bus at publication time.
+  Students on other buses, or with no eligible event, are not marked as
+  delivery failures. A run cannot pass unless at least one eligible real GPS
+  publisher event is observed and every eligible recipient receives it.
+  Student sockets are authorized and
   joined to their server-resolved `assigned_bus_<id>` room by the backend;
   the runner does not emit a room-join or location-request event, manufacture
   GPS events, or count HTTP data as socket delivery. Each profile uses the
   number of unique entries it requires from the existing local `accounts.json`
   fixture and aborts if fewer are available. It does not write
   student/business data or log out/revoke the accounts after the run.
-  If no valid publisher-shaped location event is received, GPS is reported as
-  `NOT_TESTED`; that status does not fail the separate HTTP/socket capacity
-  result. Once a valid publisher event is observed, GPS delivery is tested
-  strictly and missing student deliveries fail the GPS result.
+  If no eligible real publisher event is received, GPS is reported as
+  `NOT_TESTED` or `NO_ELIGIBLE_EVENTS`, and the overall run does not pass.
 
 Use only authorized, dedicated test identities. Never put real student
 passwords, production credentials, or tokens in source control. The scripts
@@ -76,10 +92,13 @@ dot, scheme, port, or confirmation variables. Arbitrary remote HTTP targets,
 credentials in URLs, paths, query strings, and fragments are rejected.
 
 The allowlist is an operator assertion, not a way to prove environment
-identity. Add only a dedicated staging hostname whose DNS and backend
-configuration have been independently confirmed to use isolated test data.
-Do not allowlist production aliases. Remote requests are not made by automated
-tests.
+identity. Add only an approved staging hostname whose DNS, backend
+configuration, and data-sharing impact have been independently confirmed.
+The currently designated staging service shares its MongoDB database with the
+original deployment; load tests can therefore affect shared authentication
+limiter data and database resources even though the runner performs only
+read-only student HTTP requests. Do not allowlist production aliases. Remote
+requests are not made by automated tests.
 
 Required variables for an explicitly authorized staging run:
 
@@ -90,6 +109,7 @@ Required variables for an explicitly authorized staging run:
 | `BTMS_CAPACITY_STAGING_HOSTS` | Comma-separated exact staging hostnames |
 | `BTMS_CAPACITY_CONFIRM_STAGING` | Must equal `YES` for a remote staging run |
 | `BTMS_CAPACITY_PROFILE` | Optional combined-runner profile; unset selects the default |
+| `BTMS_CAPACITY_HTTP_P95_TARGET_MS` | Optional positive p95 ceiling in milliseconds; default 2000 |
 
 No secrets are needed in these target variables. The runners read their
 credentials from local Git-ignored fixture JSON files.
@@ -126,8 +146,8 @@ timeouts. Login burst, sustained authenticated sessions, recovery, and
 endurance remain separate scenarios. The endurance scenario requires at least
 60 minutes of hold time.
 
-For staging, set the exact approved hostname and allowlist only for the
-current PowerShell session, then clear the variables:
+For an explicitly approved staging run, set the exact hostname and allowlist
+only for the current PowerShell session, then clear the variables:
 
 ```powershell
 $env:BTMS_CAPACITY_BASE_URL = 'https://<approved-staging-host>'
@@ -153,9 +173,9 @@ choosing another stage.
 
 The combined runner is deliberately separate and has no workload overrides.
 It requires the same exact staging-host allowlist and explicit confirmation
-as the other capacity runners. Before running it, independently confirm that
-the target hostname and Render service are isolated staging with test data;
-the allowlist is an operator assertion, not environment verification. For the
+as the other capacity runners. Before running it, independently confirm the
+target hostname, Render service authorization, and impact of the shared
+MongoDB database; the allowlist is an operator assertion, not environment verification. For the
 requested hostname, the manual PowerShell invocation is:
 
 ```powershell
@@ -175,7 +195,7 @@ finally {
 }
 ```
 
-For the explicitly named smoke profile, use the same verified staging target
+For the explicitly named smoke profile, use the same approved staging target
 and confirmation, and set the profile before invoking the runner:
 
 ```powershell
@@ -195,14 +215,20 @@ finally {
 }
 ```
 
+The stepped profiles use the same staging safeguards and have these profile
+names: `STEP_20_2_MINUTES`, `STEP_40_2_MINUTES`, `STEP_60_2_MINUTES`,
+`STEP_100_2_MINUTES`, and `STEP_150_2_MINUTES`. Select one by setting
+`$env:BTMS_CAPACITY_PROFILE` to its exact name before running the same command.
+Complete each stage and review its report before starting the next one; never
+overlap runs.
+
 This command is manual and is not run by tests or application startup. The
 runner permanently rejects the production hostname through the shared target
 validator, requires the exact target hostname in the allowlist, and requires
 `BTMS_CAPACITY_CONFIRM_STAGING=YES`. It stops on authentication/HTTP/socket
-failures or unexpected disconnections. If a valid GPS publisher event is
-observed, missing assigned-student deliveries fail GPS validation; if no
-valid publisher event is available, GPS is marked `NOT_TESTED` without
-failing the HTTP/socket capacity result. It writes a credential-free JSON
+failures or unexpected disconnections. GPS pass criteria are based on
+event-specific eligible assigned-bus recipients; a run with no eligible real
+GPS event does not pass. It writes a credential-free JSON
 report under `load-tests/reports/` with the selected profile and timestamp in
 the filename. Failed logins include sanitized HTTP status,
 allowlisted response code/message, and a timeout/network category when no

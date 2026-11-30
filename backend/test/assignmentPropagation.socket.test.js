@@ -171,7 +171,11 @@ test("outbox replay moves a connected student to the current authorized bus room
         id,
         {
           assignmentStatus: "assigned",
-          effectiveBus: { bus_no: "BUS-2", preview_number: "2" },
+          effectiveBus: {
+            _id: "bus-new",
+            bus_no: "BUS-2",
+            preview_number: "2",
+          },
         },
       ])),
     logger: { error() {} },
@@ -189,6 +193,10 @@ test("outbox replay moves a connected student to the current authorized bus room
   assert.equal(socketEvents[0].payload.gpsStatus, "unavailable");
   assert.equal(socketEvents[0].payload.latitude, null);
   assert.equal(socketEvents[0].payload.longitude, null);
+  assert.equal(socketEvents[0].payload.assignedBusId, "bus-new");
+  assert.equal(socketEvents[0].payload.assignedRoom, "assigned_bus_bus-new");
+  assert.equal(socketEvents[0].payload.roomJoined, true);
+  assert.ok(Number.isFinite(Date.parse(socketEvents[0].payload.roomJoinedAt)));
 
   job.status = "pending";
   job.cursor = 0;

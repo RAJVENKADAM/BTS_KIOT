@@ -98,7 +98,12 @@ test("connection adds the authenticated user room and invalid preview inputs are
 
 test("students can join only their resolved bus and cannot request another bus", async () => {
   const resolvedUsers = [];
-  const snapshot = { success: true, busNo: "21", gpsStatus: "fresh" };
+  const snapshot = {
+    success: true,
+    assignmentStatus: "assigned",
+    busNo: "21",
+    gpsStatus: "fresh",
+  };
   const harness = createHarness({
     resolveStudentAssignmentFn: async (userId) => {
       resolvedUsers.push(userId);
@@ -125,13 +130,22 @@ test("students can join only their resolved bus and cannot request another bus",
   assert.ok(socket.rooms.has("assigned_bus_authorized-bus-id"));
   assert.equal(socket.rooms.has("preview_another-bus-preview"), false);
   assert.equal(harness.queries.length, 0);
-  assert.deepEqual(
-    socket.emissions.map(({ event, payload }) => ({ event, payload })),
-    [
-      { event: "assigned-bus-update", payload: snapshot },
-      { event: "assigned-bus-update", payload: snapshot },
-    ],
+  assert.equal(socket.emissions.length, 2);
+  assert.equal(socket.emissions[0].event, "assigned-bus-update");
+  assert.equal(socket.emissions[0].payload.busNo, snapshot.busNo);
+  assert.equal(socket.emissions[0].payload.assignedBusId, "authorized-bus-id");
+  assert.equal(
+    socket.emissions[0].payload.assignedRoom,
+    "assigned_bus_authorized-bus-id",
   );
+  assert.equal(socket.emissions[0].payload.roomJoined, true);
+  assert.ok(
+    Number.isFinite(Date.parse(socket.emissions[0].payload.roomJoinedAt)),
+  );
+  assert.deepEqual(socket.emissions[1], {
+    event: "assigned-bus-update",
+    payload: snapshot,
+  });
 });
 
 test("repeated preview joins do one active-bus lookup and one room join", async () => {

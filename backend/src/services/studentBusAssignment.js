@@ -233,6 +233,31 @@ function getPublicAssignmentSnapshot(assignment) {
   };
 }
 
+function getSocketAssignmentConfirmation(
+  assignment,
+  socket,
+  roomJoinedAt = null,
+) {
+  const assignedBusId =
+    assignment?.assignmentStatus === "assigned" &&
+    assignment.effectiveBus?._id != null
+      ? String(assignment.effectiveBus._id)
+      : null;
+  const assignedRoom = assignedBusId
+    ? `assigned_bus_${assignedBusId}`
+    : null;
+  const roomJoined = Boolean(assignedRoom && socket?.rooms?.has?.(assignedRoom));
+  return {
+    ...(assignment.publicSnapshot || getPublicAssignmentSnapshot(assignment)),
+    assignedBusId,
+    assignedRoom,
+    roomJoined,
+    roomJoinedAt: roomJoined
+      ? roomJoinedAt || new Date().toISOString()
+      : null,
+  };
+}
+
 async function resolveStudentAssignmentForUser(
   user,
   { includeStops = false, config = null, coreCache = null } = {},
@@ -489,7 +514,7 @@ async function reconcileStudentSockets(userIds) {
     }
     socket.emit(
       "assigned-bus-update",
-      assignment.publicSnapshot || getPublicAssignmentSnapshot(assignment),
+      getSocketAssignmentConfirmation(assignment, socket),
     );
   }
 
@@ -500,6 +525,7 @@ module.exports = {
   GPS_OFFLINE_THRESHOLD_MS,
   getLocationStatus,
   getPublicAssignmentSnapshot,
+  getSocketAssignmentConfirmation,
   invalidateStudentAssignmentCache,
   reconcileStudentSockets,
   resolveStudentAssignment,

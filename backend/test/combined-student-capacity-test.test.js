@@ -6,7 +6,10 @@ const test = require("node:test");
 const {
   CLIENTS,
   CONTROLLED_RECONNECT_COUNT,
+  DEFAULT_HTTP_P95_TARGET_MS,
   DEFAULT_PROFILE_NAME,
+  evaluateHttpLatency,
+  evaluateGpsDelivery,
   LOGIN_REQUEST_TIMEOUT_MS,
   isGpsPublisherEvent,
   isPublisherLocationEvent,
@@ -14,6 +17,7 @@ const {
   resolveRunConfig,
   runCombinedCapacityTest,
   SMOKE_PROFILE_NAME,
+  isValidSocketAssignment,
   sanitizeLoginHttpFailure,
   sanitizeLoginTransportFailure,
   selectUniqueAccounts,
@@ -49,13 +53,20 @@ const ASSIGNMENT = {
   success: true,
   assignmentStatus: "assigned",
   busNo: "21",
+  assignedBusId: "bus-1",
+  assignedRoom: "assigned_bus_bus-1",
+  roomJoined: true,
 };
 
 function gpsEvent() {
   return {
-    eventId: "synthetic-bus:1",
+    eventId: "synthetic-location:1",
+    busId: "bus-1",
+    targetRooms: ["assigned_bus_bus-1"],
     locationVersion: "1",
     providerTimestamp: new Date().toISOString(),
+    publishedAt: new Date().toISOString(),
+    source: "gps",
     latitude: 42,
     longitude: -71,
     is_online: true,
@@ -80,8 +91,33 @@ function createSocketFactory({
       this.connected = true;
       setImmediate(() => {
         this.emit("connect");
-        this.emit("assigned-bus-update", { ...ASSIGNMENT });
-        if (publishGps) this.emit("locationUpdate", { ...locationEvent });
+        this.assignment = {
+          ...ASSIGNMENT,
+          roomJoinedAt: new Date().toISOString(),
+        };
+        this.emit("assigned-bus-update", this.assignment);
+        if (publishGps) {
+          const payload = {
+            ...locationEvent,
+            publishedAt: new Date().toISOString(),
+          };
+          if (
+            typeof payload.busId === "string" &&
+            Array.isArray(payload.targetRooms)
+          ) {
+            for (const recipient of sockets) {
+              if (
+                recipient.connected &&
+                recipient.assignment?.assignedBusId === payload.busId &&
+                recipient.assignment?.roomJoined
+              ) {
+                recipient.emit("locationUpdate", payload);
+              }
+            }
+          } else {
+            this.emit("locationUpdate", payload);
+          }
+        }
       });
     }
 
@@ -202,6 +238,8 @@ test("the default profile remains 150 clients for a 60-minute hold behind the st
     BTMS_CAPACITY_CONFIRM_STAGING: "YES",
   });
   assert.equal(config.profile, DEFAULT_PROFILE_NAME);
+  assert.equal(config.httpP95TargetMs, DEFAULT_HTTP_P95_TARGET_MS);
+  assert.equal(config.httpP95TargetMs, 2_000);
   assert.equal(config.clients, 150);
   assert.equal(config.holdMs, 60 * 60 * 1000);
   assert.equal(config.rampMs, 60_000);
@@ -250,6 +288,7 @@ test("the smoke profile selects exactly 20 clients with a two-minute hold", () =
     BTMS_CAPACITY_PROFILE: SMOKE_PROFILE_NAME,
   });
   assert.equal(config.profile, SMOKE_PROFILE_NAME);
+  assert.equal(config.httpP95TargetMs, 2_000);
   assert.equal(config.clients, 20);
   assert.equal(config.rampMs, 10_000);
   assert.equal(config.holdMs, 2 * 60 * 1000);
@@ -269,6 +308,37 @@ test("the smoke profile selects exactly 20 clients with a two-minute hold", () =
   assert.throws(
     () => selectUniqueAccounts(fixture(19), config.clients),
     /requires 20 unique accounts/,
+  );
+});
+
+test("step profiles provide a consistent two-minute workload from 20 to 150 clients", () => {
+  for (const clients of [20, 40, 60, 100, 150]) {
+    const config = resolveRunConfig({
+      BTMS_CAPACITY_PROFILE: `STEP_${clients}_2_MINUTES`,
+    });
+    assert.equal(config.profile, `STEP_${clients}_2_MINUTES`);
+    assert.equal(config.clients, clients);
+    assert.equal(config.rampMs, 60_000);
+    assert.equal(config.holdMs, 2 * 60 * 1000);
+    assert.equal(config.httpP95TargetMs, 2_000);
+    assert.equal(
+      config.controlledReconnectCount,
+      Math.ceil((clients * 5) / 100),
+    );
+    assert.ok(
+      config.controlledReconnectStartMs +
+        (config.controlledReconnectCount - 1) *
+          config.controlledReconnectSpreadMs <
+        config.holdMs,
+    );
+    assert.equal(selectUniqueAccounts(fixture(150), clients).length, clients);
+  }
+  assert.equal(
+    resolveRunConfig({
+      BTMS_CAPACITY_PROFILE: SMOKE_PROFILE_NAME,
+      BTMS_CAPACITY_HTTP_P95_TARGET_MS: "1500",
+    }).httpP95TargetMs,
+    1_500,
   );
 });
 
@@ -304,8 +374,68 @@ test("periodic requests use only existing student GET endpoints and URL-encode a
   });
 });
 
+test("per-endpoint p95 requires five samples and compares each endpoint independently", () => {
+  const inconclusive = evaluateHttpLatency(
+    {
+      "my-assignment": [100, 200, 300, 400, 500],
+      routes: [100, 200, 300, 400],
+      location: [100, 200, 300, 400, 500],
+    },
+    2_000,
+  );
+  assert.equal(inconclusive.status, "INCONCLUSIVE");
+  assert.equal(inconclusive.pass, false);
+  assert.equal(
+    inconclusive.endpoints["GET /api/bus/routes/:busNo"].status,
+    "INCONCLUSIVE",
+  );
+  assert.equal(
+    inconclusive.endpoints["GET /api/bus/routes/:busNo"].count,
+    4,
+  );
+
+  const failed = evaluateHttpLatency(
+    {
+      "my-assignment": [100, 200, 300, 400, 2_001],
+      routes: [100, 200, 300, 400, 2_000],
+      location: [100, 200, 300, 400, 500],
+    },
+    2_000,
+  );
+  assert.equal(failed.status, "FAIL");
+  assert.equal(
+    failed.endpoints["GET /api/bus/my-assignment"].p95Ms,
+    2_001,
+  );
+  assert.equal(
+    failed.endpoints["GET /api/bus/my-assignment"].status,
+    "FAIL",
+  );
+  assert.equal(
+    failed.endpoints["GET /api/bus/location/:busNo"].status,
+    "PASS",
+  );
+  assert.equal(
+    failed.endpoints["GET /api/bus/routes/:busNo"].p95Ms,
+    2_000,
+  );
+  assert.equal(
+    failed.endpoints["GET /api/bus/routes/:busNo"].status,
+    "PASS",
+  );
+});
+
 test("GPS delivery is valid only for a received publisher-shaped locationUpdate event", () => {
   assert.equal(isGpsPublisherEvent(gpsEvent()), true);
+  assert.equal(isValidSocketAssignment({ ...ASSIGNMENT, roomJoinedAt: new Date().toISOString() }), true);
+  assert.equal(
+    isValidSocketAssignment({
+      ...ASSIGNMENT,
+      assignedRoom: "assigned_bus_client-supplied",
+      roomJoinedAt: new Date().toISOString(),
+    }),
+    false,
+  );
   assert.equal(
     isPublisherLocationEvent({
       ...gpsEvent(),
@@ -327,6 +457,123 @@ test("GPS delivery is valid only for a received publisher-shaped locationUpdate 
     }),
     false,
   );
+});
+
+test("GPS delivery correlates distinct buses and multiple eligible students", () => {
+  const publishedAtMs = Date.now();
+  const sessions = [
+    { clientLabel: "student-001", assignmentHistory: [], connectionHistory: [] },
+    { clientLabel: "student-002", assignmentHistory: [], connectionHistory: [] },
+    { clientLabel: "student-003", assignmentHistory: [], connectionHistory: [] },
+  ];
+  for (const [index, session] of sessions.entries()) {
+    const busId = index === 2 ? "bus-b" : "bus-a";
+    session.assignmentHistory.push({
+      assignedBusId: busId,
+      assignedRoom: `assigned_bus_${busId}`,
+      roomJoined: true,
+      confirmedAtMs: publishedAtMs - 1_000,
+    });
+    session.connectionHistory.push({
+      connectedAtMs: publishedAtMs - 2_000,
+      disconnectedAtMs: null,
+      serverClockOffsetMs: 0,
+    });
+  }
+  const events = [
+    {
+      eventId: "bus-a:1",
+      busId: "bus-a",
+      locationVersion: "1",
+      providerTimestamp: new Date(publishedAtMs).toISOString(),
+      targetRooms: ["assigned_bus_bus-a"],
+      publicationTimesMs: new Set([publishedAtMs]),
+      actualRecipients: new Set(["student-001", "student-002"]),
+    },
+    {
+      eventId: "bus-b:1",
+      busId: "bus-b",
+      locationVersion: "1",
+      providerTimestamp: new Date(publishedAtMs).toISOString(),
+      targetRooms: ["assigned_bus_bus-b"],
+      publicationTimesMs: new Set([publishedAtMs]),
+      actualRecipients: new Set(["student-003"]),
+    },
+  ];
+
+  const result = evaluateGpsDelivery(sessions, events);
+
+  assert.equal(result.pass, true);
+  assert.deepEqual(
+    result.events.map((event) => [
+      event.busId,
+      event.expectedConnectedRecipients,
+      event.actualRecipients,
+      event.missingEligibleRecipients,
+    ]),
+    [
+      ["bus-a", 2, 2, []],
+      ["bus-b", 1, 1, []],
+    ],
+  );
+});
+
+test("GPS correlation honors assignment changes, reconnect intervals, and room-join time", () => {
+  const start = Date.now();
+  const session = {
+    clientLabel: "student-001",
+    assignmentHistory: [
+      {
+        assignedBusId: "bus-a",
+        assignedRoom: "assigned_bus_bus-a",
+        roomJoined: true,
+        confirmedAtMs: start,
+      },
+      {
+        assignedBusId: "bus-b",
+        assignedRoom: "assigned_bus_bus-b",
+        roomJoined: true,
+        confirmedAtMs: start + 2_000,
+      },
+    ],
+    connectionHistory: [
+      {
+        connectedAtMs: start - 500,
+        disconnectedAtMs: start + 1_000,
+        serverClockOffsetMs: 0,
+      },
+      {
+        connectedAtMs: start + 2_100,
+        disconnectedAtMs: null,
+        serverClockOffsetMs: 0,
+      },
+    ],
+  };
+  const event = (eventId, busId, publishedAtMs, actualRecipient) => ({
+    eventId,
+    busId,
+    locationVersion: "1",
+    providerTimestamp: new Date(publishedAtMs).toISOString(),
+    targetRooms: [`assigned_bus_${busId}`],
+    publicationTimesMs: new Set([publishedAtMs]),
+    actualRecipients: new Set(actualRecipient ? ["student-001"] : []),
+  });
+
+  const result = evaluateGpsDelivery(
+    [session],
+    [
+      event("before-join:1", "bus-a", start - 1, true),
+      event("before-reconnect:1", "bus-a", start + 1_500, false),
+      event("after-reassignment:1", "bus-b", start + 2_200, true),
+    ],
+  );
+
+  assert.equal(result.pass, false);
+  assert.equal(result.events[0].expectedConnectedRecipients, 0);
+  assert.deepEqual(result.events[0].unexpectedRecipients, ["student-001"]);
+  assert.equal(result.events[1].expectedConnectedRecipients, 0);
+  assert.equal(result.events[2].expectedConnectedRecipients, 1);
+  assert.equal(result.events[2].deliveryResult, "PASS");
 });
 
 test("direct combined-runner calls still block production before any HTTP request", async () => {
@@ -416,6 +663,10 @@ test("combined run exercises real event listeners, periodic GETs, and only eight
 
   assert.equal(report.pass, true, JSON.stringify(report, null, 2));
   assert.equal(report.plannedStudents, 150);
+  assert.ok(Number.isFinite(Date.parse(report.testStartedAt)));
+  assert.ok(Number.isFinite(Date.parse(report.testEndedAt)));
+  assert.ok(report.actualHoldDurationMs > 0);
+  assert.equal(report.holdCompleted, true);
   assert.equal(report.uniqueAccountsUsed, 150);
   assert.equal(report.sockets.assignmentConfirmations, 158);
   assert.equal(report.sockets.controlledDisconnects, 8);
@@ -424,8 +675,25 @@ test("combined run exercises real event listeners, periodic GETs, and only eight
   assert.equal(report.gpsDelivery.status, "TESTED");
   assert.equal(report.gpsDelivery.outcome, "PASS");
   assert.equal(report.gpsDelivery.pass, true);
-  assert.equal(report.gpsDelivery.studentsWithoutActualGpsEvents, 0);
+  assert.equal(report.gpsDelivery.studentsWithNoEligibleGpsEvents, 0);
+  assert.equal(report.gpsDelivery.events[0].expectedConnectedRecipients, 150);
+  assert.equal(report.gpsDelivery.events[0].actualRecipients, 150);
+  assert.equal(report.clients[0].assignedBusId, "bus-1");
+  assert.equal(report.clients[0].gpsDeliveryResult, "PASS");
   assert.ok(report.http.readOnlyRequestCount > 0);
+  assert.ok(
+    Object.values(report.http.endpointLatency).every(
+      (latency) =>
+        latency.count >= 5 &&
+        Number.isFinite(latency.p50Ms) &&
+        Number.isFinite(latency.p90Ms) &&
+        Number.isFinite(latency.p95Ms) &&
+        Number.isFinite(latency.p99Ms) &&
+        Number.isFinite(latency.maxMs),
+    ),
+  );
+  assert.equal(report.http.p95TargetMs, 2_000);
+  assert.equal(report.http.latencyAcceptance.status, "PASS");
   assert.ok(sockets.every((socket) => socket.connected === false));
   assert.ok(
     requests.every(({ url, method }) =>
@@ -471,6 +739,8 @@ test("smoke profile uses 20 clients, one controlled reconnect, and requires rece
   assert.equal(report.gpsDelivery.status, "TESTED");
   assert.equal(report.gpsDelivery.outcome, "PASS");
   assert.equal(report.gpsDelivery.pass, true);
+  assert.equal(report.gpsDelivery.events[0].expectedConnectedRecipients, 20);
+  assert.equal(report.gpsDelivery.events[0].actualRecipients, 20);
   assert.ok(report.http.readOnlyRequestCount > 0);
   assert.ok(sockets.every((socket) => socket.connected === false));
   assert.equal(report.authentication.uniqueStudentsScheduled, 20);
@@ -1008,7 +1278,7 @@ test("every socket created during failed startup is registered for cleanup", asy
   assert.ok(sockets.every((socket) => socket.connected === false));
 });
 
-test("empty GPS data is reported NOT_TESTED without failing HTTP/socket capacity", async () => {
+test("a completed hold with no real GPS publisher delivery cannot pass", async () => {
   const { ioFactory } = createSocketFactory({ locationEvent: {} });
   const report = await runCombinedCapacityTest({
     config: testConfig({ holdMs: 50, gpsEventTimeoutMs: 15 }),
@@ -1018,7 +1288,7 @@ test("empty GPS data is reported NOT_TESTED without failing HTTP/socket capacity
     logger: quietLogger,
   });
 
-  assert.equal(report.pass, true, JSON.stringify(report, null, 2));
+  assert.equal(report.pass, false, JSON.stringify(report, null, 2));
   assert.equal(
     report.sockets.assignmentConfirmations,
     CLIENTS + CONTROLLED_RECONNECT_COUNT,
@@ -1030,10 +1300,11 @@ test("empty GPS data is reported NOT_TESTED without failing HTTP/socket capacity
   assert.equal(report.gpsDelivery.pass, null);
   assert.equal(report.gpsDelivery.publisherLocationEventsReceived, 0);
   assert.ok(report.gpsDelivery.invalidLocationEventsIgnored >= CLIENTS);
-  assert.equal(report.gpsDelivery.studentsWithoutActualGpsEvents, null);
+  assert.equal(report.gpsDelivery.studentsWithNoEligibleGpsEvents, CLIENTS);
+  assert.match(report.stopReason, /without an actual GPS publisher event/);
 });
 
-test("a valid publisher feed with zero online GPS deliveries is tested and fails GPS reporting", async () => {
+test("offline publisher updates do not count as online GPS delivery evidence", async () => {
   const { ioFactory } = createSocketFactory({
     locationEvent: { ...gpsEvent(), is_online: false },
   });
@@ -1046,14 +1317,14 @@ test("a valid publisher feed with zero online GPS deliveries is tested and fails
   });
 
   assert.equal(report.pass, false);
-  assert.equal(report.gpsDelivery.status, "TESTED");
-  assert.equal(report.gpsDelivery.outcome, "FAIL");
-  assert.equal(report.gpsDelivery.pass, false);
+  assert.equal(report.gpsDelivery.status, "NOT_TESTED");
+  assert.equal(report.gpsDelivery.outcome, "NOT_TESTED");
+  assert.equal(report.gpsDelivery.pass, null);
   assert.ok(report.gpsDelivery.publisherLocationEventsReceived >= CLIENTS);
   assert.equal(report.gpsDelivery.actualGpsPublisherEventsReceived, 0);
   assert.equal(report.gpsDelivery.studentsReceivingActualGpsEvents, 0);
-  assert.equal(report.gpsDelivery.studentsWithoutActualGpsEvents, CLIENTS);
-  assert.match(report.stopReason, /no valid GPS publisher event/);
+  assert.equal(report.gpsDelivery.studentsWithNoEligibleGpsEvents, CLIENTS);
+  assert.match(report.stopReason, /without an actual GPS publisher event/);
 });
 
 test("HTTP 500 failures include sanitized per-request diagnostics and preserve the stop reason", async () => {
@@ -1148,7 +1419,14 @@ test("read-only request timeouts have a timeout classification and duration", as
 
 test("network errors have a network classification and sanitized thrown-error details", async () => {
   const { report } = await runHttpFailureScenario(async () => {
-    throw new TypeError("fetch failed with token=network-secret");
+    const rootCause = Object.assign(
+      new Error("socket reset token=network-secret"),
+      { code: "ECONNRESET" },
+    );
+    const error = new TypeError("fetch failed with token=network-secret", {
+      cause: rootCause,
+    });
+    throw error;
   });
   const detail = report.http.failureDetails[0];
   assert.equal(report.http.failures, 1);
@@ -1156,7 +1434,16 @@ test("network errors have a network classification and sanitized thrown-error de
   assert.equal(detail.httpStatus, null);
   assert.equal(detail.errorName, "TypeError");
   assert.match(detail.errorMessage, /fetch failed/);
+  assert.equal(detail.responseReceived, false);
+  assert.equal(detail.cancelled, false);
+  assert.equal(detail.systemErrorCode, "ECONNRESET");
+  assert.equal(detail.nestedErrorCauses[0].systemErrorCode, "ECONNRESET");
+  assert.match(detail.nestedErrorCauses[0].errorMessage, /socket reset/);
   assert.doesNotMatch(detail.errorMessage, /network-secret/);
+  assert.doesNotMatch(
+    JSON.stringify(detail.nestedErrorCauses),
+    /network-secret/,
+  );
 });
 
 test("sibling aborts are recorded as cancellations, not independent HTTP failures", async () => {

@@ -93,9 +93,12 @@ function validateCapacityLimits({
   requestTimeoutMs,
   reconnectionAttempts,
   totalDurationMs = rampMs + holdMs + requestTimeoutMs,
+  allowedClientCounts = STAGES,
 }) {
-  if (!STAGES.includes(clients)) {
-    throw new Error(`Client count must be one of ${STAGES.join(", ")}.`);
+  if (!allowedClientCounts.includes(clients)) {
+    throw new Error(
+      `Client count must be one of ${allowedClientCounts.join(", ")}.`,
+    );
   }
   validatePositiveSafeInteger(rampMs, "Ramp duration", MAX_RAMP_MS, { allowZero: true });
   validatePositiveSafeInteger(holdMs, "Hold duration", MAX_HOLD_MS, { allowZero: true });

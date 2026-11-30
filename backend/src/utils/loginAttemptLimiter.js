@@ -1,4 +1,5 @@
 const { createHmac, randomUUID } = require("node:crypto");
+const { performance } = require("node:perf_hooks");
 const mongoose = require("mongoose");
 const LoginAttemptBucket = require("../models/LoginAttemptBucket");
 const { sanitizeDiagnosticText } = require("./safeErrorLog");
@@ -9,6 +10,15 @@ const DEFAULT_ACCOUNT_LIMIT = 10;
 const DEFAULT_PENDING_RESERVATION_TTL_MS = 2 * 60 * 1000;
 const TRANSACTION_TIMEOUT_MS = 5000;
 const INDEX_CHECK_INTERVAL_MS = 5_000;
+const TIMING_STAGES = new Set([
+  "ttl_index_verification",
+  "bucket_upsert",
+  "session_creation",
+  "transaction_callback",
+  "account_bucket_read",
+  "account_bucket_write",
+  "transaction_completion_commit",
+]);
 
 const positiveInteger = (name, fallback, max) => {
   const raw = process.env[name];
@@ -101,6 +111,27 @@ function logLimiterFailure(stage, error) {
   }
 }
 
+function logLimiterTiming(stage, durationMs, outcome) {
+  if (!TIMING_STAGES.has(stage)) return;
+  const details = {
+    stage,
+    durationMs:
+      Number.isFinite(durationMs) && durationMs >= 0
+        ? Math.round(durationMs * 100) / 100
+        : null,
+    outcome:
+      typeof outcome === "string" &&
+      /^[a-z_]{1,40}$/.test(outcome)
+        ? outcome
+        : "unknown",
+  };
+  try {
+    console.info(`[login-limiter-timing] ${JSON.stringify(details)}`);
+  } catch {
+    // Diagnostics must not change authentication behavior.
+  }
+}
+
 function limiterUnavailable(stage, cause) {
   const error = new Error(
     "Login protection is temporarily unavailable",
@@ -168,9 +199,34 @@ function createLoginAttemptLimiter({
   pendingReservationTtlMs = LIMITER_CONFIG.pendingReservationTtlMs,
   transactionTimeoutMs = TRANSACTION_TIMEOUT_MS,
   indexCheckIntervalMs = INDEX_CHECK_INTERVAL_MS,
+  monotonicNow = () => performance.now(),
+  setTimeoutFn = setTimeout,
+  clearTimeoutFn = clearTimeout,
 } = {}) {
   let indexCheckedAt = 0;
   let indexCheckPromise = null;
+
+  const timingNow = () => {
+    try {
+      const timestamp = monotonicNow();
+      return Number.isFinite(timestamp) ? timestamp : performance.now();
+    } catch {
+      return performance.now();
+    }
+  };
+
+  const measure = async (stage, operation) => {
+    const startedAt = timingNow();
+    let outcome = "success";
+    try {
+      return await operation();
+    } catch (error) {
+      outcome = "failure";
+      throw error;
+    } finally {
+      logLimiterTiming(stage, timingNow() - startedAt, outcome);
+    }
+  };
 
   const getKeys = (email) => {
     const normalizedEmail = normalizeEmail(email);
@@ -194,7 +250,9 @@ function createLoginAttemptLimiter({
     indexCheckedAt = now();
     indexCheckPromise = (async () => {
       try {
-        const indexes = await collection.listIndexes().toArray();
+        const indexes = await collection
+          .listIndexes({ maxTimeMS: transactionTimeoutMs })
+          .toArray();
         const ttlIndex = indexes.find((index) => index.name === INDEX_NAME);
         const indexKeys = Object.keys(ttlIndex?.key || {});
         if (
@@ -229,7 +287,7 @@ function createLoginAttemptLimiter({
               expiresAt: new Date(now() + windowMs),
             },
           },
-          { upsert: true },
+          { upsert: true, maxTimeMS: transactionTimeoutMs },
         );
       } catch (error) {
         // A concurrent upsert may win on the unique _id index.
@@ -241,69 +299,180 @@ function createLoginAttemptLimiter({
   };
 
   const withTransaction = async (keys, operation) => {
-    await verifyTtlIndex();
-    await ensureBucketsExist(keys);
+    await measure("ttl_index_verification", verifyTtlIndex);
+    await measure("bucket_upsert", () => ensureBucketsExist(keys));
     let session;
     let timeoutId;
-    let timedOut = false;
+    let transactionPending = false;
+    let endSessionOnce = async () => {};
+    let transactionTimedOut = false;
+    let timeoutError;
+    let timeoutCause;
+    let callbackActive = false;
+    let callbackCompleted = false;
+    let resolveTimeout;
     try {
-      session = await mongo.startSession();
-      const transaction = session.withTransaction(
-        () => operation(session),
-        { maxCommitTimeMS: transactionTimeoutMs },
-      );
-      const timeout = new Promise((_, reject) => {
-        timeoutId = setTimeout(() => {
-          timedOut = true;
-          const timeoutCause = Object.assign(
+      session = await measure("session_creation", () => mongo.startSession());
+
+      let endSessionPromise;
+      endSessionOnce = () => {
+        if (!endSessionPromise) {
+          endSessionPromise = (async () => {
+            try {
+              await session.endSession();
+            } catch (error) {
+              logLimiterFailure(
+                "LOGIN_LIMITER_SESSION_CLEANUP_FAILED",
+                error,
+              );
+            }
+          })();
+        }
+        return endSessionPromise;
+      };
+
+      const transactionStartedAt = timingNow();
+      const deadlineAt = transactionStartedAt + transactionTimeoutMs;
+      const markTransactionTimedOut = () => {
+        if (!transactionTimedOut) {
+          transactionTimedOut = true;
+          timeoutCause = Object.assign(
             new Error("Login attempt limiter transaction timed out."),
             { code: "LOGIN_LIMITER_TRANSACTION_TIMEOUT" },
           );
-          try {
-            Promise.resolve(session.abortTransaction()).catch((error) =>
-              logLimiterFailure(
-                "LOGIN_LIMITER_TRANSACTION_ABORT_FAILED",
-                error,
-              ),
-            );
-          } catch (error) {
-            logLimiterFailure(
-              "LOGIN_LIMITER_TRANSACTION_ABORT_FAILED",
-              error,
-            );
-          }
-          reject(
-            limiterUnavailable(
-              "LOGIN_LIMITER_TRANSACTION_TIMEOUT",
-              timeoutCause,
-            ),
+          timeoutError = limiterUnavailable(
+            "LOGIN_LIMITER_TRANSACTION_TIMEOUT",
+            timeoutCause,
           );
+          resolveTimeout({ kind: "timeout", error: timeoutError });
+        }
+      };
+      const assertWithinDeadline = () => {
+        if (transactionTimedOut) throw timeoutCause;
+        if (timingNow() >= deadlineAt) {
+          markTransactionTimedOut();
+          throw timeoutCause;
+        }
+      };
+      const getRemainingMaxTimeMS = () => {
+        if (transactionTimedOut) throw timeoutCause;
+        const remainingMs = deadlineAt - timingNow();
+        if (remainingMs <= 0) {
+          markTransactionTimedOut();
+          throw timeoutCause;
+        }
+        return Math.max(1, Math.ceil(remainingMs));
+      };
+      const timeoutPromise = new Promise((resolve) => {
+        resolveTimeout = resolve;
+        timeoutId = setTimeoutFn(() => {
+          // Avoid reporting failure while the driver may still commit.
+          if (!callbackActive && callbackCompleted) return;
+          markTransactionTimedOut();
         }, transactionTimeoutMs);
       });
-      return await Promise.race([transaction, timeout]);
+
+      transactionPending = true;
+      const transactionPromise = Promise.resolve().then(() =>
+        session.withTransaction(
+          () => {
+            callbackActive = true;
+            return measure("transaction_callback", async () => {
+              try {
+                assertWithinDeadline();
+                const result = await operation(
+                  session,
+                  getRemainingMaxTimeMS,
+                );
+                assertWithinDeadline();
+                callbackCompleted = true;
+                clearTimeoutFn(timeoutId);
+                return result;
+              } finally {
+                callbackActive = false;
+              }
+            });
+          },
+          { maxCommitTimeMS: transactionTimeoutMs },
+        ),
+      );
+      const transactionResultPromise = transactionPromise.then(
+        (value) => {
+          transactionPending = false;
+          return { kind: "success", value };
+        },
+        (error) => {
+          transactionPending = false;
+          return { kind: "failure", error };
+        },
+      );
+
+      const finalizeTransaction = async (result, late) => {
+        clearTimeoutFn(timeoutId);
+        const outcome = late
+          ? `late_${result.kind}_after_timeout`
+          : result.kind;
+        logLimiterTiming(
+          "transaction_completion_commit",
+          timingNow() - transactionStartedAt,
+          outcome,
+        );
+        await endSessionOnce();
+      };
+
+      const result = await Promise.race([
+        transactionResultPromise,
+        timeoutPromise,
+      ]);
+      if (result.kind === "timeout") {
+        void transactionResultPromise.then((settledResult) =>
+          finalizeTransaction(settledResult, true),
+        );
+        throw result.error;
+      }
+
+      await finalizeTransaction(result, transactionTimedOut);
+      if (transactionTimedOut) throw timeoutError;
+      if (result.kind === "failure") {
+        if (
+          result.error?.status === 503 &&
+          result.error?.code === "LOGIN_LIMITER_UNAVAILABLE"
+        ) {
+          throw result.error;
+        }
+        throw limiterUnavailable(
+          "LOGIN_LIMITER_TRANSACTION_FAILED",
+          result.error,
+        );
+      }
+      return result.value;
     } catch (error) {
       if (error?.status === 503 && error?.code === "LOGIN_LIMITER_UNAVAILABLE") {
         throw error;
       }
+      if (transactionTimedOut) throw timeoutError;
       throw limiterUnavailable("LOGIN_LIMITER_TRANSACTION_FAILED", error);
     } finally {
-      clearTimeout(timeoutId);
-      if (session) {
-        try {
-          await session.endSession();
-        } catch (error) {
-          if (!timedOut) {
-            logLimiterFailure("LOGIN_LIMITER_SESSION_CLEANUP_FAILED", error);
-          }
-        }
+      if (timeoutId !== undefined && !transactionTimedOut) {
+        clearTimeoutFn(timeoutId);
+      }
+      if (session && !transactionPending) {
+        await endSessionOnce();
       }
     }
   };
 
-  const readAccountAttempts = async (keys, session, timestamp) => {
-    const accountBucket = await collection.findOne(
-      { _id: keys.account },
-      { session },
+  const readAccountAttempts = async (
+    keys,
+    session,
+    timestamp,
+    getRemainingMaxTimeMS,
+  ) => {
+    const accountBucket = await measure("account_bucket_read", () =>
+      collection.findOne(
+        { _id: keys.account },
+        { session, maxTimeMS: getRemainingMaxTimeMS() },
+      ),
     );
     return pruneAttempts(
       accountBucket,
@@ -313,27 +482,38 @@ function createLoginAttemptLimiter({
     );
   };
 
-  const writeBucket = async (id, attempts, timestamp, session) => {
-    if (!attempts.length) {
-      await collection.deleteOne({ _id: id }, { session });
-      return;
-    }
-    const expiry = Math.max(
-      ...attempts.map((attempt) => {
-        const ttl =
-          attempt.state === "pending" ? pendingReservationTtlMs : windowMs;
-        return new Date(attempt.createdAt).getTime() + ttl;
-      }),
-    );
-    await collection.replaceOne(
-      { _id: id },
-      {
-        _id: id,
-        attempts,
-        expiresAt: new Date(Math.max(timestamp, expiry)),
-      },
-      { upsert: true, session },
-    );
+  const writeBucket = async (
+    id,
+    attempts,
+    timestamp,
+    session,
+    getRemainingMaxTimeMS,
+  ) => {
+    await measure("account_bucket_write", async () => {
+      if (!attempts.length) {
+        await collection.deleteOne(
+          { _id: id },
+          { session, maxTimeMS: getRemainingMaxTimeMS() },
+        );
+        return;
+      }
+      const expiry = Math.max(
+        ...attempts.map((attempt) => {
+          const ttl =
+            attempt.state === "pending" ? pendingReservationTtlMs : windowMs;
+          return new Date(attempt.createdAt).getTime() + ttl;
+        }),
+      );
+      await collection.replaceOne(
+        { _id: id },
+        {
+          _id: id,
+          attempts,
+          expiresAt: new Date(Math.max(timestamp, expiry)),
+        },
+        { upsert: true, session, maxTimeMS: getRemainingMaxTimeMS() },
+      );
+    });
   };
 
   const updateReservation = async (
@@ -341,23 +521,34 @@ function createLoginAttemptLimiter({
     transformAccount,
   ) => {
     const keys = getKeys(email);
-    return withTransaction(keys, async (session) => {
+    return withTransaction(keys, async (session, getRemainingMaxTimeMS) => {
       const timestamp = now();
-      const attempts = await readAccountAttempts(keys, session, timestamp);
+      const attempts = await readAccountAttempts(
+        keys,
+        session,
+        timestamp,
+        getRemainingMaxTimeMS,
+      );
       await writeBucket(
         keys.account,
         transformAccount(attempts),
         timestamp,
         session,
+        getRemainingMaxTimeMS,
       );
     });
   };
 
   const reserveLoginAttempt = async (email) => {
     const keys = getKeys(email);
-    return withTransaction(keys, async (session) => {
+    return withTransaction(keys, async (session, getRemainingMaxTimeMS) => {
       const timestamp = now();
-      const attempts = await readAccountAttempts(keys, session, timestamp);
+      const attempts = await readAccountAttempts(
+        keys,
+        session,
+        timestamp,
+        getRemainingMaxTimeMS,
+      );
       if (attempts.length >= accountLimit) {
         return {
           allowed: false,
@@ -377,7 +568,13 @@ function createLoginAttemptLimiter({
         createdAt: new Date(timestamp),
         state: "pending",
       };
-      await writeBucket(keys.account, [...attempts, reservation], timestamp, session);
+      await writeBucket(
+        keys.account,
+        [...attempts, reservation],
+        timestamp,
+        session,
+        getRemainingMaxTimeMS,
+      );
       return { allowed: true, reservationId, source: "account" };
     });
   };
@@ -400,14 +597,25 @@ function createLoginAttemptLimiter({
 
   const completeLoginAttempt = async (email, reservationId) => {
     const keys = getKeys(email);
-    return withTransaction(keys, async (session) => {
+    return withTransaction(keys, async (session, getRemainingMaxTimeMS) => {
       const timestamp = now();
-      const attempts = await readAccountAttempts(keys, session, timestamp);
+      const attempts = await readAccountAttempts(
+        keys,
+        session,
+        timestamp,
+        getRemainingMaxTimeMS,
+      );
       const accountAttempts = attempts.filter(
         (attempt) => attempt.state === "pending" &&
           attempt.reservationId !== reservationId,
       );
-      await writeBucket(keys.account, accountAttempts, timestamp, session);
+      await writeBucket(
+        keys.account,
+        accountAttempts,
+        timestamp,
+        session,
+        getRemainingMaxTimeMS,
+      );
     });
   };
 
