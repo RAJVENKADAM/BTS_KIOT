@@ -1,0 +1,1129 @@
+{
+  "test": "combined_authenticated_student_http_socket_capacity",
+  "profile": "DEFAULT_150_60_MINUTES",
+  "generatedAt": "2026-11-30T01:19:47.804Z",
+  "targetHostname": "bts-kiot-1.onrender.com",
+  "plannedStudents": 150,
+  "uniqueAccountsUsed": 150,
+  "rampDurationMs": 60000,
+  "requestedHoldDurationMs": 3600000,
+  "actualHoldDurationMs": 1204825,
+  "holdStartedOnlyAfterAllAssignmentsConfirmed": true,
+  "holdCompleted": false,
+  "authentication": {
+    "loginRequestTimeoutMs": 120000,
+    "attempts": 150,
+    "successfulResponses": 150,
+    "failures": 0,
+    "activeStudentLoginsVerified": 150,
+    "cancelledRequests": 0,
+    "failureDetails": [],
+    "cancellationDetails": []
+  },
+  "http": {
+    "requestTimeoutMs": 15000,
+    "readOnlyRequestCount": 2968,
+    "failures": 25,
+    "methodsDuringHold": [
+      "GET"
+    ],
+    "endpoints": [
+      "GET /api/bus/my-assignment",
+      "GET /api/bus/routes/:busNo",
+      "GET /api/bus/location/:busNo"
+    ],
+    "latencyMs": {
+      "count": 2968,
+      "averageMs": 398.24,
+      "minMs": 203.65,
+      "p50Ms": 296.57,
+      "p90Ms": 604.18,
+      "p95Ms": 643.93,
+      "p99Ms": 2897.04,
+      "maxMs": 10625.14
+    }
+  },
+  "sockets": {
+    "connectionEvents": 158,
+    "connectionFailures": 0,
+    "unexpectedDisconnections": 0,
+    "assignmentConfirmations": 158,
+    "controlledDisconnects": 8,
+    "controlledReconnects": 8,
+    "controlledReconnectFailures": 0,
+    "actualPublisherLocationEventsReceived": 0,
+    "actualGpsPublisherEventsReceived": 0,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 0,
+    "activeConnectionsAtEnd": 150
+  },
+  "gpsDelivery": {
+    "status": "NOT_TESTED",
+    "outcome": "NOT_TESTED",
+    "pass": null,
+    "unavailableReason": "No valid GPS publisher-shaped locationUpdate event was received; GPS delivery was not evaluated.",
+    "publisherLocationEventsReceived": 0,
+    "actualGpsPublisherEventsReceived": 0,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 0,
+    "studentsWithoutActualGpsEvents": null
+  },
+  "gpsDeliveryEvidence": "Counted only received locationUpdate socket events containing eventId, locationVersion, providerTimestamp, online status, and valid coordinates. Student sockets use the server-resolved assigned_bus_<id> room; no location event is synthesized or requested by the runner.",
+  "clients": [
+    {
+      "client": "student-001",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-002",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-003",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-004",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-005",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-006",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-007",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-009",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-010",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-011",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-012",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-008",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-013",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-016",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-014",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-015",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-017",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-019",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-018",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-021",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-022",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-029",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-023",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-024",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-028",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-020",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-025",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-026",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-031",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-032",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-027",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-036",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-030",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-038",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-037",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-033",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-035",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-034",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-041",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-042",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-044",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-046",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-049",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-050",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-043",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-051",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-039",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-040",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-053",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-045",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-055",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-056",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-058",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-059",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-047",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-048",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-062",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-063",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-066",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-065",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-052",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-068",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-054",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-069",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-071",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-072",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-075",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-057",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-076",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-060",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-077",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-061",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-079",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-081",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-064",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-085",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-082",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-083",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-067",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-070",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-090",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-093",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-089",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-094",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-073",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-074",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-095",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-096",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-078",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-099",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-100",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-080",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-103",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-104",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-084",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-108",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-106",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-109",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-086",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-110",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-088",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-087",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-113",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-115",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-116",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-114",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-091",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-118",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-119",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-092",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-121",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-123",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-125",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-097",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-098",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-127",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-128",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-131",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-101",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-132",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-133",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-102",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-105",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-107",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 20,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-137",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-138",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-139",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-140",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-111",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-142",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-144",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-145",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-112",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-148",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-146",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-150",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-117",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-120",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-122",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-124",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-126",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-130",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-129",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-134",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-135",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-136",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-141",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-143",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-147",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-149",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 19,
+      "receivedGpsPublisherEvents": 0
+    }
+  ],
+  "elapsedDurationMs": 1305435,
+  "stopReason": "Read-only location request failed.",
+  "fatalError": "Read-only location request failed.",
+  "cleanupCompleted": true,
+  "pass": false
+}

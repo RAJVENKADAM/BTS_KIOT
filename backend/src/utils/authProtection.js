@@ -3,11 +3,16 @@ const {
   MAX_QUEUED_IMPORT_PASSWORD_HASHES,
 } = require("./userImportLimits");
 
-const createBusyError = () => {
+let nextLimiterId = 0;
+
+const createBusyError = (diagnostic) => {
   const error = new Error("Authentication service is busy");
   error.status = 503;
   error.code = "AUTH_BUSY";
   error.retryAfter = 2;
+  Object.defineProperty(error, "limiterDiagnostic", {
+    value: Object.freeze(diagnostic),
+  });
   return error;
 };
 
@@ -24,7 +29,14 @@ function readIntegerEnv(name, fallback, { min = 1, max = 1000 } = {}) {
   return parsed;
 }
 
-function createWorkLimiter({ maxActive, maxQueued, maxWaitMs = 5000 }) {
+function createWorkLimiter({
+  limiterId,
+  maxActive,
+  maxQueued,
+  maxWaitMs = 5000,
+  setTimeoutFn = setTimeout,
+  clearTimeoutFn = clearTimeout,
+}) {
   if (!Number.isSafeInteger(maxActive) || maxActive < 1) {
     throw new TypeError("maxActive must be a positive integer");
   }
@@ -34,12 +46,19 @@ function createWorkLimiter({ maxActive, maxQueued, maxWaitMs = 5000 }) {
   if (!Number.isSafeInteger(maxWaitMs) || maxWaitMs < 0) {
     throw new TypeError("maxWaitMs must be a non-negative integer");
   }
+  if (typeof setTimeoutFn !== "function" || typeof clearTimeoutFn !== "function") {
+    throw new TypeError("Limiter timer functions must be callable");
+  }
+  const identifier =
+    typeof limiterId === "string" && limiterId.trim()
+      ? limiterId.trim()
+      : `work-limiter-${++nextLimiterId}`;
 
   let active = 0;
   const queue = [];
 
   const start = (entry) => {
-    if (entry.timer) clearTimeout(entry.timer);
+    if (entry.timer !== null) clearTimeoutFn(entry.timer);
     entry.started = true;
     active += 1;
     Promise.resolve()
@@ -85,8 +104,16 @@ function createWorkLimiter({ maxActive, maxQueued, maxWaitMs = 5000 }) {
         start(entry);
         return;
       }
+      const getDiagnostic = (rejectionReason) => ({
+        limiterId: identifier,
+        rejectionReason,
+        maxActive,
+        maxQueued,
+        activeAtRejection: active,
+        queuedAtRejection: queue.length,
+      });
       if (queue.length >= maxQueued) {
-        reject(createBusyError());
+        reject(createBusyError(getDiagnostic("queue_full")));
         return;
       }
 
@@ -94,15 +121,21 @@ function createWorkLimiter({ maxActive, maxQueued, maxWaitMs = 5000 }) {
       if (maxWaitMs === 0) {
         entry.settled = true;
         queue.splice(queue.indexOf(entry), 1);
-        reject(createBusyError());
+        reject(
+          createBusyError({
+            ...getDiagnostic("queue_timeout"),
+            queuedAtRejection: 1,
+          }),
+        );
         return;
       }
-      entry.timer = setTimeout(() => {
+      entry.timer = setTimeoutFn(() => {
         if (entry.started || entry.settled) return;
+        const diagnostic = getDiagnostic("queue_timeout");
         entry.settled = true;
         const index = queue.indexOf(entry);
         if (index !== -1) queue.splice(index, 1);
-        reject(createBusyError());
+        reject(createBusyError(diagnostic));
       }, maxWaitMs);
     });
 
@@ -113,6 +146,7 @@ function createWorkLimiter({ maxActive, maxQueued, maxWaitMs = 5000 }) {
 }
 
 const authOperationLimiter = createWorkLimiter({
+  limiterId: "auth-operation",
   maxActive: readIntegerEnv("AUTH_MAX_CONCURRENT_OPERATIONS", 8, {
     max: 64,
   }),
@@ -127,6 +161,7 @@ const authOperationLimiter = createWorkLimiter({
 });
 
 const passwordCheckLimiter = createWorkLimiter({
+  limiterId: "password-check",
   maxActive: readIntegerEnv("AUTH_MAX_CONCURRENT_PASSWORD_CHECKS", 4, {
     max: 64,
   }),
@@ -145,6 +180,7 @@ const passwordCheckLimiter = createWorkLimiter({
 });
 
 const importPasswordHashLimiter = createWorkLimiter({
+  limiterId: "import-password-hash",
   maxActive: MAX_CONCURRENT_IMPORT_PASSWORD_HASHES,
   maxQueued: MAX_QUEUED_IMPORT_PASSWORD_HASHES,
   maxWaitMs: 30000,

@@ -2,7 +2,7 @@
 
 const net = require("node:net");
 
-const STAGES = Object.freeze([20, 50, 100, 250, 500]);
+const STAGES = Object.freeze([20, 50, 100, 150, 200, 250, 300, 400, 500]);
 const PRODUCTION_HOSTS = new Set(["bts-kiot.onrender.com"]);
 const MAX_RAMP_MS = 10 * 60 * 1000;
 const MAX_HOLD_MS = 2 * 60 * 60 * 1000;
@@ -221,15 +221,35 @@ function getStopReasons(metrics, readinessIssue = null) {
 }
 
 function cleanupSockets(sessions) {
+  const errors = [];
+
   for (const session of sessions) {
     if (!session?.socket) continue;
-    if (session.socket.connected && session.previewRoomIds?.length) {
-      for (const preview of session.previewRoomIds) {
-        session.socket.emit("leave-bus", preview);
-      }
+    if (session.assignmentTimer) {
+      clearTimeout(session.assignmentTimer);
+      session.assignmentTimer = null;
     }
     session.intentionalDisconnect = true;
-    session.socket.disconnect();
+    try {
+      if (session.socket.connected && session.previewRoomIds?.length) {
+        for (const preview of session.previewRoomIds) {
+          session.socket.emit("leave-bus", preview);
+        }
+      }
+    } catch (error) {
+      errors.push(error);
+    }
+    try {
+      session.socket.disconnect();
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+
+  if (errors.length) {
+    const error = new Error(`Socket cleanup failed for ${errors.length} operation(s).`);
+    error.errors = errors;
+    throw error;
   }
 }
 

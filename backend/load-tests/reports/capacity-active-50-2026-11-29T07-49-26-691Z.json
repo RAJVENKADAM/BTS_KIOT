@@ -1,0 +1,658 @@
+{
+  "generatedAt": "2026-11-29T07:49:26.691Z",
+  "target": "http://127.0.0.1:5000",
+  "environment": "local",
+  "scenario": "active",
+  "virtualClients": 50,
+  "uniqueAccountsInFixture": 500,
+  "uniqueAccountsUsed": 50,
+  "accountReuseCount": 0,
+  "accountReuseFactor": 1,
+  "authentication": {
+    "attempts": 50,
+    "successful": 50,
+    "failed": 0,
+    "apiAuthenticationFailures": 1,
+    "recoverySessionVerifications": 0,
+    "recoverySessionVerificationFailures": 0,
+    "activeStudentResponsesVerified": 50,
+    "concurrentRequestsMaximum": 50,
+    "latency": {
+      "count": 50,
+      "averageMs": 7050.02,
+      "minMs": 4777.55,
+      "p50Ms": 7327.71,
+      "p90Ms": 8011.07,
+      "p95Ms": 8105.04,
+      "p99Ms": 8258.55,
+      "maxMs": 8258.55
+    },
+    "serverStageTimings": "unavailable in this client-side report; consult sanitized backend login diagnostics"
+  },
+  "api": {
+    "requestCount": 3,
+    "errors": 1,
+    "functionalErrors": 0,
+    "fiveXxErrors": 0,
+    "statusCodes": {
+      "200": 52,
+      "403": 1
+    },
+    "failureCategories": {
+      "HTTP_403": 1
+    },
+    "latencyByEndpoint": {
+      "GET /api/bus/get-all-buses": {
+        "count": 1,
+        "averageMs": 98.33,
+        "minMs": 98.33,
+        "p50Ms": 98.33,
+        "p90Ms": 98.33,
+        "p95Ms": 98.33,
+        "p99Ms": 98.33,
+        "maxMs": 98.33
+      },
+      "GET /api/bus/routes/:busNo": {
+        "count": 1,
+        "averageMs": 566.9,
+        "minMs": 566.9,
+        "p50Ms": 566.9,
+        "p90Ms": 566.9,
+        "p95Ms": 566.9,
+        "p99Ms": 566.9,
+        "maxMs": 566.9
+      },
+      "GET /api/bus/location/:busNo": {
+        "count": 1,
+        "averageMs": 567.22,
+        "minMs": 567.22,
+        "p50Ms": 567.22,
+        "p90Ms": 567.22,
+        "p95Ms": 567.22,
+        "p99Ms": 567.22,
+        "maxMs": 567.22
+      }
+    },
+    "concurrentRequestsMaximum": 3
+  },
+  "sockets": {
+    "successfulConnections": 1,
+    "totalConnectionsIncludingReconnects": 1,
+    "connectionFailures": 0,
+    "unexpectedDisconnections": 0,
+    "controlledInterruptions": 0,
+    "reconnectionAttempts": 0,
+    "reconnectionSuccesses": 0,
+    "reconnectionFailures": 0,
+    "locationUpdates": 0,
+    "locationUpdateErrors": 0,
+    "clientsReceivingUpdates": 0,
+    "gpsTimestampAgeAtReceiveMs": {
+      "count": 0,
+      "averageMs": null,
+      "minMs": null,
+      "p50Ms": null,
+      "p90Ms": null,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null
+    },
+    "clientsReceivingZeroUpdates": 50,
+    "clientsWithStaleUpdates": 0,
+    "eventDeliveryPercentage": 0,
+    "updateAgeAtReceive": "GPS timestamp age, not network delivery latency"
+  },
+  "durationMs": 9637.77,
+  "stopReasons": [
+    "authentication failures exceeded 1%"
+  ],
+  "readinessSnapshots": [
+    {
+      "timestamp": "2026-11-29T07:49:25.397Z",
+      "httpStatus": 200,
+      "database": "CONNECTED",
+      "gpsWorkerStarted": true,
+      "activeCycle": false,
+      "lastCycleStatus": "COMPLETED_WITH_ERRORS",
+      "lastCycleCompletedAt": "2026-11-29T07:48:58.375Z",
+      "socketClients": 0,
+      "activeVirtualSockets": 0,
+      "receivedLocationUpdates": 0,
+      "unexpectedDisconnections": 0,
+      "reconnectionAttempts": 0,
+      "runnerRssBytes": 63135744,
+      "runnerHeapUsedBytes": 12136952
+    }
+  ],
+  "backendMetrics": {
+    "cpu": "unavailable from the public readiness endpoint",
+    "rss": "unavailable from the public readiness endpoint",
+    "heap": "unavailable from the public readiness endpoint",
+    "eventLoopLag": "unavailable from the public readiness endpoint",
+    "mongodbPoolPressure": "unavailable from the public readiness endpoint",
+    "processRestarts": "unavailable from the public readiness endpoint",
+    "gpsWorkerCycleDuration": "unavailable from the public readiness endpoint",
+    "gpsWorkerSkippedTimerTicks": "unavailable from the public readiness endpoint",
+    "gpsProviderRequestCount": "unavailable; not queried or modified by this test"
+  },
+  "requests": [
+    {
+      "client": "account-group-006",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 4777.55,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-014",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5086.88,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-002",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5097.91,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-003",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5531.61,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-011",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5526.87,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-012",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5528.72,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-013",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5535.74,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-007",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5639.63,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-005",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5651.66,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-020",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5840.06,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-016",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5845.93,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-010",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5948.79,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-019",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6146.02,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-023",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6146.87,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-021",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6558.62,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-017",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6568.57,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-028",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6781,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-025",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6883.84,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-029",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6995.95,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-024",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7001.25,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-022",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7314.38,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-026",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7315.12,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-033",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7314.93,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-035",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7318.86,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-001",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7403.12,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-030",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7327.71,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-034",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7638.95,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-037",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7720.43,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-032",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7730.86,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-043",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7722.86,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-036",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7730.99,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-038",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7733.82,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-040",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7780.07,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-041",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7781.42,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-008",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7853.2,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-009",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7853.09,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-044",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7835.82,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-046",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7834.44,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-045",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7837.46,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-050",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7839.99,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-048",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7914.98,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-049",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7987.44,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-027",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 8003.95,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-018",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 8007.3,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-015",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 8011.07,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-031",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 8013.49,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-047",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 8095.55,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-004",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 8122.76,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-042",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 8105.04,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "account-group-039",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 8258.55,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-001",
+      "endpoint": "GET /api/bus/get-all-buses",
+      "method": "GET",
+      "status": 403,
+      "durationMs": 98.33,
+      "category": "HTTP_403",
+      "kind": "api"
+    },
+    {
+      "client": "virtual-student-001",
+      "endpoint": "GET /api/bus/routes/:busNo",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 566.9,
+      "category": null,
+      "kind": "api"
+    },
+    {
+      "client": "virtual-student-001",
+      "endpoint": "GET /api/bus/location/:busNo",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 567.22,
+      "category": null,
+      "kind": "api"
+    }
+  ],
+  "clients": [
+    {
+      "client": "virtual-student-001",
+      "status": "stopped",
+      "locationUpdates": 0,
+      "lastLocationEventAgeMs": null,
+      "locationUpdateErrors": 0,
+      "gpsUpdateAgeAtReceiveMs": null,
+      "reconnectionAttempts": 0,
+      "reconnectionSuccesses": 0
+    }
+  ],
+  "socketDiagnostics": [
+    {
+      "timestamp": "2026-11-29T07:49:26.222Z",
+      "event": "connected",
+      "client": "virtual-student-001",
+      "socketId": "wrmDAdG8URgqnW89AAAB",
+      "reason": null,
+      "description": null,
+      "transport": "websocket",
+      "reconnectionAttempt": null,
+      "result": "initial"
+    },
+    {
+      "timestamp": "2026-11-29T07:49:26.690Z",
+      "event": "disconnected",
+      "client": "virtual-student-001",
+      "socketId": "wrmDAdG8URgqnW89AAAB",
+      "reason": "io client disconnect",
+      "description": null,
+      "transport": "websocket",
+      "reconnectionAttempt": null,
+      "result": null
+    }
+  ],
+  "pass": false,
+  "successfulLoginPercentage": 100,
+  "apiSuccessPercentage": 66.67,
+  "socketConnectionSuccessPercentage": 2,
+  "startedAt": "2026-11-29T07:49:17.053Z"
+}

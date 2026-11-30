@@ -2,6 +2,9 @@
 
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const test = require("node:test");
 const {
   STAGES,
@@ -17,12 +20,124 @@ const {
   plannedHttpRequests,
   runCapacityTest,
 } = require("../load-tests/student-capacity-test");
+const {
+  main: runSocketCapacityTest,
+  resolveRunConfig: resolveSocketRunConfig,
+} = require("../load-tests/k6/student-socket-capacity.cjs");
 
 function fixtures(count) {
   return Array.from({ length: count }, (_, index) => ({
     email: `test-${index + 1}@example.invalid`,
     password: `secret-${index + 1}`,
   }));
+}
+
+const VALID_ASSIGNMENT = {
+  success: true,
+  assignmentStatus: "assigned",
+  busNo: "21",
+};
+
+const QUIET_LOGGER = {
+  error() {},
+  log() {},
+  warn() {},
+};
+
+function fakeSocket({ autoConnect = true, sendAssignment = true } = {}) {
+  class FakeSocket extends EventEmitter {
+    constructor() {
+      super();
+      this.connected = false;
+      this.io = new EventEmitter();
+      this.connectEvents = 0;
+      this.assignmentEvents = 0;
+      this.disconnectCalls = 0;
+    }
+
+    connect() {
+      if (!autoConnect) return;
+      this.connected = true;
+      setImmediate(() => {
+        this.connectEvents += 1;
+        this.emit("connect");
+        if (sendAssignment) {
+          this.assignmentEvents += 1;
+          this.emit("assigned-bus-update", VALID_ASSIGNMENT);
+        }
+      });
+    }
+
+    disconnect() {
+      this.disconnectCalls += 1;
+      this.connected = false;
+      this.emit("disconnect", "io client disconnect");
+    }
+
+    reconnectWithoutSnapshot() {
+      this.connected = false;
+      this.emit("disconnect", "transport close");
+      this.io.emit("reconnect_attempt");
+      setImmediate(() => {
+        this.connected = true;
+        this.connectEvents += 1;
+        this.emit("connect");
+      });
+    }
+  }
+
+  return new FakeSocket();
+}
+
+function socketTestEnv(overrides = {}) {
+  return {
+    BASE_URL: "http://127.0.0.1:5000",
+    CLIENTS: "20",
+    RAMP_MS: "0",
+    HOLD_MS: "1000",
+    REQUEST_TIMEOUT_MS: "2000",
+    ...overrides,
+  };
+}
+
+async function waitUntil(predicate, timeoutMs = 1500) {
+  const deadline = Date.now() + timeoutMs;
+  while (!predicate()) {
+    if (Date.now() >= deadline) {
+      throw new Error("Timed out waiting for expected test state.");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+}
+
+function runSocketHarness({
+  env = socketTestEnv(),
+  createSocket = () => fakeSocket(),
+  processRef = new EventEmitter(),
+  ...options
+} = {}) {
+  const sockets = [];
+  const reportPromise = runSocketCapacityTest({
+    env,
+    accounts: fixtures(20),
+    processRef,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        token: "synthetic-token",
+        user: { role: "student", is_active: true },
+      }),
+    }),
+    ioFactory: () => {
+      const socket = createSocket();
+      sockets.push(socket);
+      return socket;
+    },
+    logger: QUIET_LOGGER,
+    ...options,
+  });
+  return { sockets, processRef, reportPromise };
 }
 
 test("virtual assignment cycles through accounts without exposing identities in labels", () => {
@@ -32,7 +147,7 @@ test("virtual assignment cycles through accounts without exposing identities in 
   assert.equal(clients[0].label, "virtual-student-001");
   assert.equal(clients[20].label, "virtual-student-021");
   assert.equal(clients[20].accountIndex, clients[0].accountIndex);
-  assert.deepEqual(STAGES, [20, 50, 100, 250, 500]);
+  assert.deepEqual(STAGES, [20, 50, 100, 150, 200, 250, 300, 400, 500]);
 });
 
 test("fixture validation rejects duplicate account identities", () => {
@@ -426,4 +541,209 @@ test("active flow uses read-only app endpoints and receives the real socket even
   );
   assert.equal(requests.filter(({ url }) => url.endsWith("/api/auth/logout")).length, 0);
   assert.equal(requests.filter(({ url }) => url.includes("/api/bus/")).length, 60);
+});
+
+test("socket cleanup attempts every disconnect and clears assignment timers after a failure", async () => {
+  let firstDisconnectCalls = 0;
+  let secondDisconnectCalls = 0;
+  let timerFired = false;
+  const timer = setTimeout(() => {
+    timerFired = true;
+  }, 20);
+  const sessions = [
+    {
+      socket: {
+        connected: true,
+        disconnect() {
+          firstDisconnectCalls += 1;
+          throw new Error("synthetic disconnect failure");
+        },
+      },
+      assignmentTimer: timer,
+    },
+    {
+      socket: {
+        connected: true,
+        disconnect() {
+          secondDisconnectCalls += 1;
+        },
+      },
+    },
+  ];
+
+  assert.throws(() => cleanupSockets(sessions), /cleanup failed/);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(firstDisconnectCalls, 1);
+  assert.equal(secondDisconnectCalls, 1);
+  assert.equal(timerFired, false);
+  assert.ok(sessions.every((session) => session.intentionalDisconnect));
+});
+
+test("SIGINT cancels pending socket connection startup and removes signal listeners", async () => {
+  const processRef = new EventEmitter();
+  const { sockets, reportPromise } = runSocketHarness({
+    processRef,
+    createSocket: () => fakeSocket({ autoConnect: false }),
+  });
+
+  await waitUntil(() => sockets.length === 20);
+  processRef.emit("SIGINT");
+  const report = await reportPromise;
+
+  assert.equal(report.emergencyStop.requested, true);
+  assert.equal(report.metrics.assignmentFailures, 0);
+  assert.ok(sockets.every((socket) => socket.disconnectCalls === 1));
+  assert.equal(processRef.listenerCount("SIGINT"), 0);
+  assert.equal(processRef.listenerCount("SIGTERM"), 0);
+  assert.equal(report.cleanupCompleted, true);
+});
+
+test("SIGTERM cancels assignment readiness without counting an assignment failure", async () => {
+  const processRef = new EventEmitter();
+  const { sockets, reportPromise } = runSocketHarness({
+    processRef,
+    createSocket: () => fakeSocket({ sendAssignment: false }),
+  });
+
+  await waitUntil(
+    () => sockets.length === 20 && sockets.every((socket) => socket.connectEvents === 1),
+  );
+  processRef.emit("SIGTERM");
+  const report = await reportPromise;
+
+  assert.equal(report.emergencyStop.requested, true);
+  assert.equal(report.metrics.assignmentFailures, 0);
+  assert.ok(sockets.every((socket) => socket.disconnectCalls === 1));
+  assert.equal(processRef.listenerCount("SIGINT"), 0);
+  assert.equal(processRef.listenerCount("SIGTERM"), 0);
+});
+
+test("stop file cancels the endurance hold and clears polling and signal listeners", async () => {
+  const stopFile = path.join(
+    os.tmpdir(),
+    `btms-capacity-stop-${process.pid}-${Date.now()}`,
+  );
+  const processRef = new EventEmitter();
+  const logLines = [];
+  const logger = {
+    ...QUIET_LOGGER,
+    log: (line) => logLines.push(line),
+  };
+  let createdSockets = 0;
+  let pollingDelayMs = null;
+  let intervalCleared = false;
+  const { sockets, reportPromise } = runSocketHarness({
+    processRef,
+    env: socketTestEnv({
+      HOLD_MS: "60000",
+      BTMS_CAPACITY_STOP_FILE: stopFile,
+    }),
+    createSocket: () => {
+      const socket = fakeSocket();
+      if (createdSockets++ === 0) {
+        const disconnect = socket.disconnect.bind(socket);
+        socket.disconnect = () => {
+          disconnect();
+          throw new Error("synthetic disconnect failure");
+        };
+      }
+      return socket;
+    },
+    logger,
+    setIntervalFn: (callback, delay) => {
+      pollingDelayMs = delay;
+      return setInterval(callback, delay);
+    },
+    clearIntervalFn: (handle) => {
+      intervalCleared = true;
+      clearInterval(handle);
+    },
+  });
+
+  try {
+    await waitUntil(() => logLines.some((line) => line.includes("Starting 1-minute hold")));
+    fs.writeFileSync(stopFile, "stop");
+    const report = await reportPromise;
+
+    assert.equal(pollingDelayMs, 1000);
+    assert.equal(report.emergencyStop.fileDetectionIntervalMs, 1000);
+    assert.match(report.emergencyStop.reason, /emergency-stop file detected/);
+    assert.equal(report.holdStartedOnlyAfterAllClientsReady, true);
+    assert.equal(intervalCleared, true);
+    assert.equal(processRef.listenerCount("SIGINT"), 0);
+    assert.equal(processRef.listenerCount("SIGTERM"), 0);
+    assert.equal(report.cleanupCompleted, false);
+    assert.match(report.fatalError, /Socket cleanup failed/);
+    assert.ok(sockets.every((socket) => socket.disconnectCalls === 1));
+  } finally {
+    if (fs.existsSync(stopFile)) fs.unlinkSync(stopFile);
+  }
+});
+
+test("a reconnect requires and records a fresh valid assignment snapshot", async () => {
+  let socketUnderTest;
+  const { reportPromise } = runSocketHarness({
+    env: socketTestEnv({ HOLD_MS: "500" }),
+    createSocket: () => {
+      const socket = fakeSocket();
+      if (!socketUnderTest) socketUnderTest = socket;
+      return socket;
+    },
+  });
+
+  await waitUntil(
+    () => socketUnderTest && socketUnderTest.connectEvents === 1 &&
+      socketUnderTest.assignmentEvents === 1,
+  );
+  socketUnderTest.reconnectWithoutSnapshot();
+  await waitUntil(() => socketUnderTest.connectEvents === 2);
+  assert.equal(socketUnderTest.assignmentEvents, 1);
+
+  socketUnderTest.assignmentEvents += 1;
+  socketUnderTest.emit("assigned-bus-update", VALID_ASSIGNMENT);
+  const report = await reportPromise;
+
+  assert.equal(report.metrics.unexpectedDisconnects, 1);
+  assert.equal(report.metrics.successfulReconnections, 1);
+  assert.equal(report.metrics.reconnectionAssignmentConfirmations, 1);
+  assert.equal(report.metrics.connectionToAssignmentSnapshotLatency.count, 21);
+});
+
+test("the named profile configures exactly 150 clients and a 60-minute hold", () => {
+  const config = resolveSocketRunConfig({
+    BTMS_SOCKET_CAPACITY_PROFILE: "150_CLIENTS_60_MINUTES",
+    BASE_URL: "http://127.0.0.1:5000",
+  });
+
+  assert.equal(config.stage, 150);
+  assert.equal(config.holdMs, 60 * 60 * 1000);
+  assert.equal(config.configuredProfile, "150_CLIENTS_60_MINUTES");
+  assert.throws(
+    () => resolveSocketRunConfig({
+      BTMS_SOCKET_CAPACITY_PROFILE: "150_CLIENTS_60_MINUTES",
+      BASE_URL: "https://bts-kiot.onrender.com",
+      BTMS_CAPACITY_STAGING_HOSTS: "bts-kiot.onrender.com",
+      BTMS_CAPACITY_CONFIRM_STAGING: "YES",
+    }),
+    /production host is permanently blocked/,
+  );
+});
+
+test("the socket harness accepts an exact Render staging hostname only via its staging allowlist", () => {
+  const host = "btms-capacity-staging.onrender.com";
+  const config = resolveSocketRunConfig({
+    BASE_URL: `https://${host}`,
+    BTMS_CAPACITY_STAGING_HOSTS: host,
+    BTMS_CAPACITY_CONFIRM_STAGING: "YES",
+  });
+
+  assert.equal(config.baseUrl, `https://${host}`);
+  assert.throws(
+    () => resolveSocketRunConfig({
+      BASE_URL: `https://lookalike.${host}`,
+      BTMS_CAPACITY_STAGING_HOSTS: host,
+      BTMS_CAPACITY_CONFIRM_STAGING: "YES",
+    }),
+    /not in BTMS_CAPACITY_STAGING_HOSTS/,
+  );
 });

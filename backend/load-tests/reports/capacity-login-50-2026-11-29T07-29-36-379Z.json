@@ -1,0 +1,544 @@
+{
+  "generatedAt": "2026-11-29T07:29:36.379Z",
+  "target": "http://127.0.0.1:5000",
+  "environment": "local",
+  "scenario": "login",
+  "virtualClients": 50,
+  "uniqueAccountsInFixture": 500,
+  "uniqueAccountsUsed": 50,
+  "accountReuseCount": 0,
+  "accountReuseFactor": 1,
+  "authentication": {
+    "attempts": 50,
+    "successful": 50,
+    "failed": 0,
+    "apiAuthenticationFailures": 0,
+    "recoverySessionVerifications": 0,
+    "recoverySessionVerificationFailures": 0,
+    "activeStudentResponsesVerified": 50,
+    "concurrentRequestsMaximum": 50,
+    "latency": {
+      "count": 50,
+      "averageMs": 6615.53,
+      "minMs": 4052.55,
+      "p50Ms": 7320.13,
+      "p90Ms": 7808.14,
+      "p95Ms": 7819.84,
+      "p99Ms": 7874.8,
+      "maxMs": 7874.8
+    },
+    "serverStageTimings": "unavailable in this client-side report; consult sanitized backend login diagnostics"
+  },
+  "api": {
+    "requestCount": 0,
+    "errors": 0,
+    "functionalErrors": 0,
+    "fiveXxErrors": 0,
+    "statusCodes": {
+      "200": 50
+    },
+    "failureCategories": {},
+    "latencyByEndpoint": {},
+    "concurrentRequestsMaximum": 0
+  },
+  "sockets": {
+    "successfulConnections": 0,
+    "totalConnectionsIncludingReconnects": 0,
+    "connectionFailures": 0,
+    "unexpectedDisconnections": 0,
+    "controlledInterruptions": 0,
+    "reconnectionAttempts": 0,
+    "reconnectionSuccesses": 0,
+    "reconnectionFailures": 0,
+    "locationUpdates": 0,
+    "locationUpdateErrors": 0,
+    "clientsReceivingUpdates": null,
+    "gpsTimestampAgeAtReceiveMs": {
+      "count": 0,
+      "averageMs": null,
+      "minMs": null,
+      "p50Ms": null,
+      "p90Ms": null,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null
+    },
+    "clientsReceivingZeroUpdates": null,
+    "clientsWithStaleUpdates": 0,
+    "eventDeliveryPercentage": null,
+    "updateAgeAtReceive": "GPS timestamp age, not network delivery latency"
+  },
+  "durationMs": 7964.16,
+  "stopReasons": [],
+  "readinessSnapshots": [],
+  "backendMetrics": {
+    "cpu": "unavailable from the public readiness endpoint",
+    "rss": "unavailable from the public readiness endpoint",
+    "heap": "unavailable from the public readiness endpoint",
+    "eventLoopLag": "unavailable from the public readiness endpoint",
+    "mongodbPoolPressure": "unavailable from the public readiness endpoint",
+    "processRestarts": "unavailable from the public readiness endpoint",
+    "gpsWorkerCycleDuration": "unavailable from the public readiness endpoint",
+    "gpsWorkerSkippedTimerTicks": "unavailable from the public readiness endpoint",
+    "gpsProviderRequestCount": "unavailable; not queried or modified by this test"
+  },
+  "requests": [
+    {
+      "client": "virtual-student-011",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 4052.55,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-006",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 4060.72,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-001",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 4148.28,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-003",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 4165.22,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-012",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 4466.65,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-014",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 4681.81,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-005",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 4690.53,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-015",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5003.44,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-008",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5211.04,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-017",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5210.74,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-002",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5226.23,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-019",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5627.76,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-018",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5631.28,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-025",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5631.21,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-023",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 5635.34,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-020",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6043.22,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-021",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6045.69,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-036",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6626,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-032",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6628.41,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-033",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6824.64,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-030",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 6829.62,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-038",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7218.77,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-028",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7222.83,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-039",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7227.14,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-035",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7320.13,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-037",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7392.16,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-044",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7398.32,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-043",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7400,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-031",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7403.94,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-029",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7405.6,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-045",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7426.98,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-041",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7430.17,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-042",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7451.84,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-040",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7453.05,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-024",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7491.15,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-027",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7491.64,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-049",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7488.91,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-050",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7489.76,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-046",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7491.89,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-047",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7492.55,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-009",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7519.55,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-022",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7514.92,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-013",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7808.14,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-048",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7799.66,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-034",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7805.79,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-026",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7808.23,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-004",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7819.84,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-010",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7819.14,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-007",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7874.8,
+      "category": null,
+      "kind": "login"
+    },
+    {
+      "client": "virtual-student-016",
+      "endpoint": "POST /api/auth/login",
+      "method": "POST",
+      "status": 200,
+      "durationMs": 7869.25,
+      "category": null,
+      "kind": "login"
+    }
+  ],
+  "clients": [],
+  "socketDiagnostics": [],
+  "pass": true,
+  "successfulLoginPercentage": 100,
+  "apiSuccessPercentage": null,
+  "socketConnectionSuccessPercentage": null,
+  "startedAt": "2026-11-29T07:29:28.414Z"
+}

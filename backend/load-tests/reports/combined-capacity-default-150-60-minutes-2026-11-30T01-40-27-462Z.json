@@ -1,0 +1,1037 @@
+{
+  "test": "combined_authenticated_student_http_socket_capacity",
+  "profile": "DEFAULT_150_60_MINUTES",
+  "generatedAt": "2026-11-30T01:40:27.462Z",
+  "targetHostname": "bts-kiot-1.onrender.com",
+  "plannedStudents": 150,
+  "uniqueAccountsUsed": 150,
+  "rampDurationMs": 60000,
+  "requestedHoldDurationMs": 3600000,
+  "actualHoldDurationMs": 0,
+  "holdStartedOnlyAfterAllAssignmentsConfirmed": false,
+  "holdCompleted": false,
+  "authentication": {
+    "loginRequestTimeoutMs": 120000,
+    "attempts": 136,
+    "successfulResponses": 43,
+    "failures": 1,
+    "activeStudentLoginsVerified": 43,
+    "cancelledRequests": 92,
+    "failureDetails": [
+      {
+        "client": "student-126",
+        "httpStatus": 503,
+        "failureType": "backend_or_database_error",
+        "responseCode": "AUTH_BUSY",
+        "responseError": "Authentication service is busy. Please try again shortly.",
+        "retryAfterSeconds": 2,
+        "limitScope": null
+      }
+    ],
+    "cancellationDetails": [
+      {
+        "client": "student-011",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-014",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-016",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-039",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-042",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-044",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-050",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-051",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-052",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-053",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-054",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-055",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-056",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-057",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-058",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-059",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-060",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-061",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-062",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-063",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-064",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-065",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-066",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-067",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-068",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-069",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-070",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-071",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-072",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-073",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-074",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-075",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-076",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-077",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-078",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-079",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-080",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-081",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-082",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-083",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-084",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-085",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-086",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-087",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-088",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-089",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-090",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-091",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-092",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-093",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-094",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-095",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-096",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-097",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-098",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-099",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-100",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-101",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-102",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-103",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-104",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-105",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-106",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-107",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-108",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-109",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-110",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-111",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-112",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-113",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-114",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-115",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-116",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-117",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-118",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-119",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-120",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-121",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-122",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-123",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-124",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-125",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-127",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-128",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-129",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-130",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-131",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-132",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-133",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-134",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-135",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      },
+      {
+        "client": "student-136",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null
+      }
+    ]
+  },
+  "http": {
+    "requestTimeoutMs": 15000,
+    "readOnlyRequestCount": 0,
+    "failures": 0,
+    "cancelledRequests": 0,
+    "failureDetails": [],
+    "methodsDuringHold": [
+      "GET"
+    ],
+    "endpoints": [
+      "GET /api/bus/my-assignment",
+      "GET /api/bus/routes/:busNo",
+      "GET /api/bus/location/:busNo"
+    ],
+    "latencyMs": {
+      "count": 0,
+      "averageMs": null,
+      "minMs": null,
+      "p50Ms": null,
+      "p90Ms": null,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null
+    }
+  },
+  "sockets": {
+    "connectionEvents": 24,
+    "connectionFailures": 0,
+    "unexpectedDisconnections": 0,
+    "assignmentConfirmations": 23,
+    "controlledDisconnects": 0,
+    "controlledReconnects": 0,
+    "controlledReconnectFailures": 0,
+    "actualPublisherLocationEventsReceived": 0,
+    "actualGpsPublisherEventsReceived": 0,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 0,
+    "activeConnectionsAtEnd": 24
+  },
+  "gpsDelivery": {
+    "status": "NOT_TESTED",
+    "outcome": "NOT_TESTED",
+    "pass": null,
+    "unavailableReason": "No valid GPS publisher-shaped locationUpdate event was received; GPS delivery was not evaluated.",
+    "publisherLocationEventsReceived": 0,
+    "actualGpsPublisherEventsReceived": 0,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 0,
+    "studentsWithoutActualGpsEvents": null
+  },
+  "gpsDeliveryEvidence": "Counted only received locationUpdate socket events containing eventId, locationVersion, providerTimestamp, online status, and valid coordinates. Student sockets use the server-resolved assigned_bus_<id> room; no location event is synthesized or requested by the runner.",
+  "clients": [
+    {
+      "client": "student-034",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-007",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-017",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-024",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-037",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-022",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-029",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-004",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-045",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-032",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-001",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-040",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-020",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-027",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-030",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-002",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-043",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-035",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-010",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-028",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-023",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-015",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-005",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-008",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-013",
+      "assignmentConfirmed": false,
+      "socketConnections": 1,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-041",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-025",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-031",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-036",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-038",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-018",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-021",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-012",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-006",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-003",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-033",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-048",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-009",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-047",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-026",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-019",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-049",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-046",
+      "assignmentConfirmed": false,
+      "socketConnections": 0,
+      "readOnlyRequests": 0,
+      "receivedGpsPublisherEvents": 0
+    }
+  ],
+  "elapsedDurationMs": 54218,
+  "stopReason": "Login HTTP 503 for student-126 (backend_or_database_error).",
+  "fatalError": "Login HTTP 503 for student-126.",
+  "cleanupCompleted": true,
+  "pass": false
+}

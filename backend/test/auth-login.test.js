@@ -3,11 +3,17 @@ const { test } = require('node:test');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const User = require('../src/models/User');
-const {
-  runLimitedPasswordCheck,
-  runLimitedImportPasswordHash,
-} = require('../src/utils/authProtection');
+const authProtection = require('../src/utils/authProtection');
 const limiter = require('../src/utils/loginAttemptLimiter');
+
+let authOperationImplementation = authProtection.runLimitedAuthOperation;
+let passwordCheckImplementation = authProtection.runLimitedPasswordCheck;
+authProtection.runLimitedAuthOperation = (...args) =>
+  authOperationImplementation(...args);
+authProtection.runLimitedPasswordCheck = (...args) =>
+  passwordCheckImplementation(...args);
+const runLimitedPasswordCheck = authProtection.runLimitedPasswordCheck;
+const runLimitedImportPasswordHash = authProtection.runLimitedImportPasswordHash;
 
 process.env.JWT_SECRET = 'test-secret-with-more-than-thirty-two-characters';
 
@@ -177,6 +183,21 @@ const attemptLogin = async (email, password, overrides = {}) => {
   return res;
 };
 
+const createAuthBusyError = (limiterId) =>
+  Object.assign(new Error('Authentication service is busy'), {
+    status: 503,
+    code: 'AUTH_BUSY',
+    retryAfter: 2,
+    limiterDiagnostic: {
+      limiterId,
+      rejectionReason: 'queue_full',
+      maxActive: limiterId === 'password-check' ? 4 : 8,
+      maxQueued: 64,
+      activeAtRejection: limiterId === 'password-check' ? 4 : 8,
+      queuedAtRejection: 64,
+    },
+  });
+
 test('successful login returns the established token and user shape', async () => {
   const email = 'success-auth-test@example.edu';
   users.set(email, makeUser(email));
@@ -283,6 +304,80 @@ test('login fails closed with a safe retryable response when shared limiter stor
     JSON.stringify(response.body).includes('private MongoDB transaction detail'),
     false,
   );
+});
+
+test('AUTH_BUSY from either auth limiter releases the attempt reservation and logs safe diagnostics', async () => {
+  const cases = [
+    {
+      email: 'auth-operation-busy-test@example.edu',
+      limiterId: 'auth-operation',
+      reject() {
+        authOperationImplementation = () =>
+          Promise.reject(createAuthBusyError(this.limiterId));
+      },
+    },
+    {
+      email: 'password-check-busy-test@example.edu',
+      limiterId: 'password-check',
+      reject() {
+        passwordCheckImplementation = () =>
+          Promise.reject(createAuthBusyError(this.limiterId));
+      },
+    },
+  ];
+
+  for (const testCase of cases) {
+    users.set(testCase.email, makeUser(testCase.email));
+    const originalAuthOperation = authOperationImplementation;
+    const originalPasswordCheck = passwordCheckImplementation;
+    const originalWarn = console.warn;
+    const warningLogs = [];
+    console.warn = (...values) => warningLogs.push(values.join(' '));
+    testCase.reject();
+
+    let response;
+    try {
+      response = await attemptLogin(
+        testCase.email,
+        'correct-password',
+      );
+    } finally {
+      authOperationImplementation = originalAuthOperation;
+      passwordCheckImplementation = originalPasswordCheck;
+      console.warn = originalWarn;
+    }
+
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.body.code, 'AUTH_BUSY');
+    assert.equal(response.body.retryAfter, 2);
+    assert.equal(response.headers['Retry-After'], '2');
+    assert.deepEqual(accountAttempts.get(testCase.email), []);
+
+    const diagnosticLog = warningLogs.find((entry) =>
+      entry.startsWith('[auth-limiter-rejection] '),
+    );
+    assert.ok(diagnosticLog);
+    const diagnostic = JSON.parse(
+      diagnosticLog.slice('[auth-limiter-rejection] '.length),
+    );
+    assert.equal(diagnostic.limiterId, testCase.limiterId);
+    assert.equal(diagnostic.rejectionReason, 'queue_full');
+    assert.equal(
+      diagnostic.maxActive,
+      testCase.limiterId === 'password-check' ? 4 : 8,
+    );
+    assert.equal(
+      diagnostic.activeAtRejection,
+      testCase.limiterId === 'password-check' ? 4 : 8,
+    );
+    assert.equal(diagnostic.queuedAtRejection, 64);
+    assert.equal(diagnosticLog.includes(testCase.email), false);
+    assert.equal(diagnosticLog.includes('correct-password'), false);
+    assert.equal(
+      Object.hasOwn(response.body, 'limiterDiagnostic'),
+      false,
+    );
+  }
 });
 
 test('incorrect credentials return 401 and repeated attempts are throttled per account', async () => {

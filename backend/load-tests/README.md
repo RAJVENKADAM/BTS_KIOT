@@ -19,11 +19,48 @@ bypass. No production load test is authorized by this documentation.
   students. Active clients log in once per unique account and reuse JWTs for
   separate sockets; the login scenario sends one login per virtual client and
   cycles through fixture accounts.
+- `combined-student-capacity-test.cjs` runs one of two fixed combined profiles.
+  With `BTMS_CAPACITY_PROFILE` unset, it uses the default: 150 unique accounts,
+  a 60-second ramp, and a 60-minute hold after all students have authenticated,
+  connected, and received their assigned-bus confirmation. Set
+  `BTMS_CAPACITY_PROFILE=SMOKE_20_2_MINUTES` to select the smoke profile: 20
+  unique accounts, a 10-second ramp, and a 2-minute hold.
+  Login POSTs use a bounded 120-second timeout; periodic authenticated GETs
+  retain their 15-second timeout. Exact HTTP 503 responses with code
+  `AUTH_BUSY` are retried up to three times within a 120-second per-student
+  login-sequence deadline, honoring `Retry-After` plus 0-250ms jitter.
+  Rate limits, generic server errors, malformed responses, and transport
+  failures are not retried. Reports separate logical students from physical
+  login POSTs, retain the AUTH_BUSY/backpressure counts, and include each
+  successful student's initial-attempt-to-login duration and percentile
+  summary. A transient AUTH_BUSY followed by success remains visible in the
+  report and is not counted as a final login failure.
+  During the hold each client makes one authenticated GET per minute, rotating
+  through `/api/bus/my-assignment`, `/api/bus/routes/:busNo`, and
+  `/api/bus/location/:busNo`. It intentionally does not use the admin-only
+  bus-list endpoint. Five percent of clients each perform one controlled
+  reconnect and must receive a fresh assignment confirmation (8 in the default
+  profile, 1 in smoke). The smoke reconnect begins 30 seconds into the hold.
+  Location
+  delivery is counted only when a client actually receives `locationUpdate`
+  with the GPS publisher's event ID, location version, provider timestamp,
+  online state, and valid coordinates. Student sockets are authorized and
+  joined to their server-resolved `assigned_bus_<id>` room by the backend;
+  the runner does not emit a room-join or location-request event, manufacture
+  GPS events, or count HTTP data as socket delivery. Each profile uses the
+  number of unique entries it requires from the existing local `accounts.json`
+  fixture and aborts if fewer are available. It does not write
+  student/business data or log out/revoke the accounts after the run.
+  If no valid publisher-shaped location event is received, GPS is reported as
+  `NOT_TESTED`; that status does not fail the separate HTTP/socket capacity
+  result. Once a valid publisher event is observed, GPS delivery is tested
+  strictly and missing student deliveries fail the GPS result.
 
 Use only authorized, dedicated test identities. Never put real student
 passwords, production credentials, or tokens in source control. The scripts
-do not print credentials, email addresses, tokens, response bodies, or
-location coordinates. They do not create or mutate accounts, request GPS
+do not print credentials, email addresses, tokens, complete response bodies,
+or location coordinates. The combined runner records only sanitized, capped
+failure excerpts. The scripts do not create or mutate accounts, request GPS
 provider updates, or execute database migrations. Local cleanup disconnects
 their sockets and does not revoke JWTs.
 
@@ -52,6 +89,7 @@ Required variables for an explicitly authorized staging run:
 | `BTMS_LOGIN_CAPACITY_BASE_URL` | 50-account login-runner origin |
 | `BTMS_CAPACITY_STAGING_HOSTS` | Comma-separated exact staging hostnames |
 | `BTMS_CAPACITY_CONFIRM_STAGING` | Must equal `YES` for a remote staging run |
+| `BTMS_CAPACITY_PROFILE` | Optional combined-runner profile; unset selects the default |
 
 No secrets are needed in these target variables. The runners read their
 credentials from local Git-ignored fixture JSON files.
@@ -64,6 +102,7 @@ Run synthetic runner tests without network access:
 Set-Location 'E:\My Works\College Products\BTS\backend'
 node --test .\test\student-login-capacity-test.test.js
 node --test .\test\student-capacity-test.test.js
+node --test .\test\combined-student-capacity-test.test.js
 ```
 
 For intentional local testing, first start a local backend with an isolated
@@ -111,3 +150,65 @@ coverage uses synthetic accounts and injected HTTP/socket implementations;
 it proves validation and runner behavior, not backend capacity or staging
 isolation. Review reports and monitor the authorized test environment before
 choosing another stage.
+
+The combined runner is deliberately separate and has no workload overrides.
+It requires the same exact staging-host allowlist and explicit confirmation
+as the other capacity runners. Before running it, independently confirm that
+the target hostname and Render service are isolated staging with test data;
+the allowlist is an operator assertion, not environment verification. For the
+requested hostname, the manual PowerShell invocation is:
+
+```powershell
+Set-Location 'E:\My Works\College Products\BTS\backend'
+$env:BTMS_CAPACITY_BASE_URL = 'https://bts-kiot-1.onrender.com'
+$env:BTMS_CAPACITY_STAGING_HOSTS = 'bts-kiot-1.onrender.com'
+$env:BTMS_CAPACITY_CONFIRM_STAGING = 'YES'
+Remove-Item Env:\BTMS_CAPACITY_PROFILE -ErrorAction SilentlyContinue
+try {
+    node .\load-tests\combined-student-capacity-test.cjs
+}
+finally {
+    Remove-Item Env:\BTMS_CAPACITY_BASE_URL -ErrorAction SilentlyContinue
+    Remove-Item Env:\BTMS_CAPACITY_STAGING_HOSTS -ErrorAction SilentlyContinue
+    Remove-Item Env:\BTMS_CAPACITY_CONFIRM_STAGING -ErrorAction SilentlyContinue
+    Remove-Item Env:\BTMS_CAPACITY_PROFILE -ErrorAction SilentlyContinue
+}
+```
+
+For the explicitly named smoke profile, use the same verified staging target
+and confirmation, and set the profile before invoking the runner:
+
+```powershell
+Set-Location 'E:\My Works\College Products\BTS\backend'
+$env:BTMS_CAPACITY_BASE_URL = 'https://bts-kiot-1.onrender.com'
+$env:BTMS_CAPACITY_STAGING_HOSTS = 'bts-kiot-1.onrender.com'
+$env:BTMS_CAPACITY_CONFIRM_STAGING = 'YES'
+$env:BTMS_CAPACITY_PROFILE = 'SMOKE_20_2_MINUTES'
+try {
+    node .\load-tests\combined-student-capacity-test.cjs
+}
+finally {
+    Remove-Item Env:\BTMS_CAPACITY_BASE_URL -ErrorAction SilentlyContinue
+    Remove-Item Env:\BTMS_CAPACITY_STAGING_HOSTS -ErrorAction SilentlyContinue
+    Remove-Item Env:\BTMS_CAPACITY_CONFIRM_STAGING -ErrorAction SilentlyContinue
+    Remove-Item Env:\BTMS_CAPACITY_PROFILE -ErrorAction SilentlyContinue
+}
+```
+
+This command is manual and is not run by tests or application startup. The
+runner permanently rejects the production hostname through the shared target
+validator, requires the exact target hostname in the allowlist, and requires
+`BTMS_CAPACITY_CONFIRM_STAGING=YES`. It stops on authentication/HTTP/socket
+failures or unexpected disconnections. If a valid GPS publisher event is
+observed, missing assigned-student deliveries fail GPS validation; if no
+valid publisher event is available, GPS is marked `NOT_TESTED` without
+failing the HTTP/socket capacity result. It writes a credential-free JSON
+report under `load-tests/reports/` with the selected profile and timestamp in
+the filename. Failed logins include sanitized HTTP status,
+allowlisted response code/message, and a timeout/network category when no
+response arrived; credentials and arbitrary response fields are excluded.
+Failed read-only HTTP requests include per-request status or sanitized
+transport-error details and a response-body excerpt capped at 500 characters.
+Sibling requests cancelled after the first fatal error are reported separately
+from independent HTTP failures; credential fields, email addresses, and
+location fields are redacted from excerpts.

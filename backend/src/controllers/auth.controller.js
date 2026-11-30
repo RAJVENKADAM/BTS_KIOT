@@ -60,6 +60,44 @@ const logLoginTiming = (outcome, timings, startedAt, busPreviewQueryCount) => {
   }
 };
 
+const logAuthLimiterRejection = (error) => {
+  const diagnostic = error?.limiterDiagnostic;
+  if (!diagnostic) return;
+  const safeDetails = {
+    limiterId:
+      typeof diagnostic.limiterId === 'string' &&
+      /^[a-z][a-z0-9-]{0,63}$/.test(diagnostic.limiterId)
+        ? diagnostic.limiterId
+        : 'unknown',
+    rejectionReason: ['queue_full', 'queue_timeout'].includes(
+      diagnostic.rejectionReason,
+    )
+      ? diagnostic.rejectionReason
+      : 'unknown',
+    maxActive: Number.isSafeInteger(diagnostic.maxActive)
+      ? diagnostic.maxActive
+      : null,
+    maxQueued: Number.isSafeInteger(diagnostic.maxQueued)
+      ? diagnostic.maxQueued
+      : null,
+    activeAtRejection: Number.isSafeInteger(
+      diagnostic.activeAtRejection,
+    )
+      ? diagnostic.activeAtRejection
+      : null,
+    queuedAtRejection: Number.isSafeInteger(
+      diagnostic.queuedAtRejection,
+    )
+      ? diagnostic.queuedAtRejection
+      : null,
+  };
+  try {
+    console.warn('[auth-limiter-rejection]', JSON.stringify(safeDetails));
+  } catch {
+    // Diagnostics must not change authentication behavior.
+  }
+};
+
 const getAssignedBusPreview = async (busNo, queryCount) => {
   if (!busNo) return null;
 
@@ -261,6 +299,9 @@ const login = async (req, res) => {
       reservationId = undefined;
     }
     if (error.status === 503) {
+      if (error.code === 'AUTH_BUSY') {
+        logAuthLimiterRejection(error);
+      }
       outcome = 'auth-busy';
       res.set('Retry-After', String(error.retryAfter || 2));
       return res.status(503).json({

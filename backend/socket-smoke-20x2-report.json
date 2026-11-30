@@ -1,0 +1,172 @@
+{
+  "test": "node_socket_io_capacity",
+  "targetHostname": "bts-kiot-1.onrender.com",
+  "environment": "approved staging or local target",
+  "plannedClients": 20,
+  "uniqueAccountsUsed": 20,
+  "accountReuseCount": 0,
+  "rampDurationMs": 0,
+  "requestedHoldDurationMs": 120000,
+  "profile": null,
+  "actualHoldDurationMs": 120011,
+  "holdStartedOnlyAfterAllClientsReady": true,
+  "holdCompleted": true,
+  "readinessPassed": true,
+  "endurancePassed": true,
+  "fatalError": null,
+  "metrics": {
+    "loginFailures": 0,
+    "invalidLoginResponses": 0,
+    "startupFailures": 0,
+    "uniqueSuccessfulConnections": 20,
+    "uniqueValidAssignmentConfirmations": 20,
+    "connectErrorEvents": 0,
+    "clientsWithConnectErrors": 0,
+    "unexpectedDisconnects": 0,
+    "reconnectionAttempts": 0,
+    "successfulReconnections": 0,
+    "reconnectionFailures": 0,
+    "reconnectionErrors": 0,
+    "assignmentFailures": 0,
+    "reconnectionAssignmentConfirmations": 0,
+    "connectionToAssignmentSnapshotLatency": {
+      "count": 20,
+      "averageMs": 1087.33,
+      "minMs": 123.8,
+      "p50Ms": 138,
+      "p90Ms": 3673.87,
+      "p95Ms": 3704.51,
+      "p99Ms": 4527.59,
+      "maxMs": 4527.59
+    },
+    "activeAtEnd": 20,
+    "minimumRequiredActiveAtEnd": 20,
+    "maximumAllowedUnexpectedDisconnects": 0
+  },
+  "activeConnectionSamples": [
+    {
+      "elapsedSeconds": 0,
+      "activeConnections": 20,
+      "unexpectedDisconnections": 0,
+      "reconnectionAttempts": 0,
+      "successfulReconnections": 0,
+      "reconnectionFailures": 0,
+      "reconnectionErrors": 0,
+      "reconnectionAssignmentConfirmations": 0,
+      "assignmentFailures": 0,
+      "connectionToAssignmentSnapshotLatency": {
+        "count": 20,
+        "averageMs": 1087.33,
+        "minMs": 123.8,
+        "p50Ms": 138,
+        "p90Ms": 3673.87,
+        "p95Ms": 3704.51,
+        "p99Ms": 4527.59,
+        "maxMs": 4527.59
+      }
+    },
+    {
+      "elapsedSeconds": 30.1,
+      "activeConnections": 20,
+      "unexpectedDisconnections": 0,
+      "reconnectionAttempts": 0,
+      "successfulReconnections": 0,
+      "reconnectionFailures": 0,
+      "reconnectionErrors": 0,
+      "reconnectionAssignmentConfirmations": 0,
+      "assignmentFailures": 0,
+      "connectionToAssignmentSnapshotLatency": {
+        "count": 20,
+        "averageMs": 1087.33,
+        "minMs": 123.8,
+        "p50Ms": 138,
+        "p90Ms": 3673.87,
+        "p95Ms": 3704.51,
+        "p99Ms": 4527.59,
+        "maxMs": 4527.59
+      }
+    },
+    {
+      "elapsedSeconds": 60.1,
+      "activeConnections": 20,
+      "unexpectedDisconnections": 0,
+      "reconnectionAttempts": 0,
+      "successfulReconnections": 0,
+      "reconnectionFailures": 0,
+      "reconnectionErrors": 0,
+      "reconnectionAssignmentConfirmations": 0,
+      "assignmentFailures": 0,
+      "connectionToAssignmentSnapshotLatency": {
+        "count": 20,
+        "averageMs": 1087.33,
+        "minMs": 123.8,
+        "p50Ms": 138,
+        "p90Ms": 3673.87,
+        "p95Ms": 3704.51,
+        "p99Ms": 4527.59,
+        "maxMs": 4527.59
+      }
+    },
+    {
+      "elapsedSeconds": 90.1,
+      "activeConnections": 20,
+      "unexpectedDisconnections": 0,
+      "reconnectionAttempts": 0,
+      "successfulReconnections": 0,
+      "reconnectionFailures": 0,
+      "reconnectionErrors": 0,
+      "reconnectionAssignmentConfirmations": 0,
+      "assignmentFailures": 0,
+      "connectionToAssignmentSnapshotLatency": {
+        "count": 20,
+        "averageMs": 1087.33,
+        "minMs": 123.8,
+        "p50Ms": 138,
+        "p90Ms": 3673.87,
+        "p95Ms": 3704.51,
+        "p99Ms": 4527.59,
+        "maxMs": 4527.59
+      }
+    },
+    {
+      "elapsedSeconds": 120,
+      "activeConnections": 20,
+      "unexpectedDisconnections": 0,
+      "reconnectionAttempts": 0,
+      "successfulReconnections": 0,
+      "reconnectionFailures": 0,
+      "reconnectionErrors": 0,
+      "reconnectionAssignmentConfirmations": 0,
+      "assignmentFailures": 0,
+      "connectionToAssignmentSnapshotLatency": {
+        "count": 20,
+        "averageMs": 1087.33,
+        "minMs": 123.8,
+        "p50Ms": 138,
+        "p90Ms": 3673.87,
+        "p95Ms": 3704.51,
+        "p99Ms": 4527.59,
+        "maxMs": 4527.59
+      }
+    }
+  ],
+  "backendResourceMetrics": {
+    "cpu": null,
+    "memory": null,
+    "collectionNote": "Backend CPU and memory are not exposed by this harness; collect them externally from the Render service metrics."
+  },
+  "emergencyStop": {
+    "signalHandlers": [
+      "SIGINT",
+      "SIGTERM"
+    ],
+    "fileConfigured": true,
+    "fileDetectionIntervalMs": 1000,
+    "requested": false,
+    "reason": null
+  },
+  "startupFailures": [],
+  "cleanupCompleted": true,
+  "totalElapsedMs": 144466,
+  "completedAt": "2026-11-29T23:49:34.632Z"
+}
