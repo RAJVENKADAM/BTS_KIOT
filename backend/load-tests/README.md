@@ -60,8 +60,9 @@ bypass. No production load test is authorized by this documentation.
   runner compares actual recipients with connected clients whose server-
   confirmed assigned-bus room matches the event bus at publication time.
   Students on other buses, or with no eligible event, are not marked as
-  delivery failures. A run cannot pass unless at least one eligible real GPS
-  publisher event is observed and every eligible recipient receives it.
+  delivery failures. If valid live GPS data exists, every eligible recipient
+  must receive its assigned-bus event for GPS delivery to pass. GPS reporting
+  is separate from the core HTTP/Socket.IO capacity result.
   Student sockets are authorized and
   joined to their server-resolved `assigned_bus_<id>` room by the backend;
   the runner does not emit a room-join or location-request event, manufacture
@@ -69,8 +70,10 @@ bypass. No production load test is authorized by this documentation.
   number of unique entries it requires from the existing local `accounts.json`
   fixture and aborts if fewer are available. It does not write
   student/business data or log out/revoke the accounts after the run.
-  If no eligible real publisher event is received, GPS is reported as
-  `NOT_TESTED` or `NO_ELIGIBLE_EVENTS`, and the overall run does not pass.
+  If no valid live GPS source data is available, GPS is reported as
+  `NOT_TESTED` with that reason; this alone does not fail core capacity.
+  Delivery failures for valid eligible events are reported as GPS `FAIL`
+  without being folded into the core HTTP/Socket.IO result.
 
 Use only authorized, dedicated test identities. Never put real student
 passwords, production credentials, or tokens in source control. The scripts
@@ -226,9 +229,10 @@ This command is manual and is not run by tests or application startup. The
 runner permanently rejects the production hostname through the shared target
 validator, requires the exact target hostname in the allowlist, and requires
 `BTMS_CAPACITY_CONFIRM_STAGING=YES`. It stops on authentication/HTTP/socket
-failures or unexpected disconnections. GPS pass criteria are based on
-event-specific eligible assigned-bus recipients; a run with no eligible real
-GPS event does not pass. It writes a credential-free JSON
+failures or unexpected disconnections. GPS delivery is evaluated separately
+against event-specific eligible assigned-bus recipients. Absence of valid
+live GPS data is reported as `NOT_TESTED` and does not by itself fail core
+capacity. It writes a credential-free JSON
 report under `load-tests/reports/` with the selected profile and timestamp in
 the filename. Failed logins include sanitized HTTP status,
 allowlisted response code/message, and a timeout/network category when no

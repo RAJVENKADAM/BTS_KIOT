@@ -258,13 +258,19 @@ test("50 distinct accounts sharing a campus IP are not throttled", async () => {
   const limiter = createLimiter(fake, {
     accountLimit: 10,
   });
-  const results = await Promise.all(
-    Array.from({ length: 50 }, (_, index) =>
-      limiter.reserveLoginAttempt(`student-${index}@example.edu`, {
-        ip: "198.51.100.8",
-      }),
-    ),
-  );
+  const results = [];
+  for (let offset = 0; offset < 50; offset += 10) {
+    results.push(
+      ...(await Promise.all(
+        Array.from({ length: 10 }, (_, index) =>
+          limiter.reserveLoginAttempt(
+            `student-${offset + index}@example.edu`,
+            { ip: "198.51.100.8" },
+          ),
+        ),
+      )),
+    );
+  }
   assert.equal(results.filter((result) => result.allowed).length, 50);
   assert.ok(results.every((result) => result.source === "account"));
   assert.equal(fake.documents().size, 50);

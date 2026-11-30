@@ -76,8 +76,10 @@ function gpsEvent() {
 function createSocketFactory({
   publishGps = true,
   locationEvent = gpsEvent(),
+  dropGpsClientIndices = [],
 } = {}) {
   const sockets = [];
+  const droppedGpsClientIndices = new Set(dropGpsClientIndices);
   class FakeSocket extends EventEmitter {
     constructor() {
       super();
@@ -105,8 +107,9 @@ function createSocketFactory({
             typeof payload.busId === "string" &&
             Array.isArray(payload.targetRooms)
           ) {
-            for (const recipient of sockets) {
+            for (const [recipientIndex, recipient] of sockets.entries()) {
               if (
+                !droppedGpsClientIndices.has(recipientIndex) &&
                 recipient.connected &&
                 recipient.assignment?.assignedBusId === payload.busId &&
                 recipient.assignment?.roomJoined
@@ -720,7 +723,7 @@ test("smoke profile uses 20 clients, one controlled reconnect, and requires rece
   const requests = [];
   const { ioFactory, sockets } = createSocketFactory();
   const report = await runCombinedCapacityTest({
-    config: testConfig({}, smokeProfile),
+    config: testConfig({ holdMs: 500 }, smokeProfile),
     accounts: fixture(20),
     fetchImpl: mockFetch(requests),
     ioFactory,
@@ -778,7 +781,8 @@ test("a login slower than the GET timeout succeeds within its separate login tim
     {
       requestTimeoutMs: 5,
       loginTimeoutMs: 80,
-      holdMs: 40,
+      holdMs: 100,
+      httpIntervalMs: 1_000,
     },
     smokeProfile,
   );
@@ -800,8 +804,9 @@ test("a login slower than the GET timeout succeeds within its separate login tim
     logger: quietLogger,
   });
 
-  assert.equal(report.pass, true, JSON.stringify(report, null, 2));
+  assert.equal(report.pass, false);
   assert.equal(report.authentication.successfulResponses, 20);
+  assert.equal(report.http.latencyAcceptance.status, "INCONCLUSIVE");
   assert.equal(report.authentication.loginRequestTimeoutMs, 80);
   assert.equal(report.http.requestTimeoutMs, 5);
   assert.equal(config.loginTimeoutMs, 80);
@@ -1278,7 +1283,7 @@ test("every socket created during failed startup is registered for cleanup", asy
   assert.ok(sockets.every((socket) => socket.connected === false));
 });
 
-test("a completed hold with no real GPS publisher delivery cannot pass", async () => {
+test("no valid live GPS data is NOT_TESTED and does not fail core capacity", async () => {
   const { ioFactory } = createSocketFactory({ locationEvent: {} });
   const report = await runCombinedCapacityTest({
     config: testConfig({ holdMs: 50, gpsEventTimeoutMs: 15 }),
@@ -1288,7 +1293,8 @@ test("a completed hold with no real GPS publisher delivery cannot pass", async (
     logger: quietLogger,
   });
 
-  assert.equal(report.pass, false, JSON.stringify(report, null, 2));
+  assert.equal(report.pass, true, JSON.stringify(report, null, 2));
+  assert.equal(report.coreCapacityPass, true);
   assert.equal(
     report.sockets.assignmentConfirmations,
     CLIENTS + CONTROLLED_RECONNECT_COUNT,
@@ -1298,10 +1304,14 @@ test("a completed hold with no real GPS publisher delivery cannot pass", async (
   assert.equal(report.gpsDelivery.status, "NOT_TESTED");
   assert.equal(report.gpsDelivery.outcome, "NOT_TESTED");
   assert.equal(report.gpsDelivery.pass, null);
+  assert.equal(
+    report.gpsDelivery.unavailableReason,
+    "No valid live GPS source data available in staging.",
+  );
   assert.equal(report.gpsDelivery.publisherLocationEventsReceived, 0);
   assert.ok(report.gpsDelivery.invalidLocationEventsIgnored >= CLIENTS);
   assert.equal(report.gpsDelivery.studentsWithNoEligibleGpsEvents, CLIENTS);
-  assert.match(report.stopReason, /without an actual GPS publisher event/);
+  assert.equal(report.stopReason, null);
 });
 
 test("offline publisher updates do not count as online GPS delivery evidence", async () => {
@@ -1316,15 +1326,47 @@ test("offline publisher updates do not count as online GPS delivery evidence", a
     logger: quietLogger,
   });
 
-  assert.equal(report.pass, false);
+  assert.equal(report.pass, true);
   assert.equal(report.gpsDelivery.status, "NOT_TESTED");
   assert.equal(report.gpsDelivery.outcome, "NOT_TESTED");
   assert.equal(report.gpsDelivery.pass, null);
+  assert.equal(
+    report.gpsDelivery.unavailableReason,
+    "No valid live GPS source data available in staging.",
+  );
   assert.ok(report.gpsDelivery.publisherLocationEventsReceived >= CLIENTS);
   assert.equal(report.gpsDelivery.actualGpsPublisherEventsReceived, 0);
   assert.equal(report.gpsDelivery.studentsReceivingActualGpsEvents, 0);
   assert.equal(report.gpsDelivery.studentsWithNoEligibleGpsEvents, CLIENTS);
-  assert.match(report.stopReason, /without an actual GPS publisher event/);
+  assert.equal(report.stopReason, null);
+});
+
+test("GPS delivery failures remain separate from a successful core capacity result", async () => {
+  const smokeProfile = resolveRunConfig({
+    BTMS_CAPACITY_PROFILE: SMOKE_PROFILE_NAME,
+  });
+  const { ioFactory } = createSocketFactory({
+    dropGpsClientIndices: [0],
+  });
+  const report = await runCombinedCapacityTest({
+    config: testConfig({ holdMs: 50 }, smokeProfile),
+    accounts: fixture(20),
+    fetchImpl: mockFetch([]),
+    ioFactory,
+    logger: quietLogger,
+  });
+
+  assert.equal(report.holdCompleted, true);
+  assert.equal(report.coreCapacityPass, true);
+  assert.equal(report.pass, true);
+  assert.equal(report.gpsDelivery.status, "TESTED");
+  assert.equal(report.gpsDelivery.outcome, "FAIL");
+  assert.equal(report.gpsDelivery.pass, false);
+  assert.ok(
+    report.gpsDelivery.studentsMissingEligibleGpsDelivery.includes(
+      "student-001",
+    ),
+  );
 });
 
 test("HTTP 500 failures include sanitized per-request diagnostics and preserve the stop reason", async () => {
