@@ -404,27 +404,18 @@ function coordinateIsValid(value, min, max) {
 }
 
 function validGpsSnapshot(snapshot) {
-  if (!snapshot || !["fresh", "stale", "unavailable"].includes(snapshot.gpsStatus)) {
+  if (!snapshot || !["available", "unavailable"].includes(snapshot.gpsStatus)) {
     return false;
   }
-  if (snapshot.gpsStatus !== "fresh") {
+  if (snapshot.gpsStatus !== "available") {
     return snapshot.latitude === null && snapshot.longitude === null;
   }
-  const providerTime = Date.parse(snapshot.providerTimestamp);
-  const threshold =
-    typeof snapshot.gpsOfflineThresholdMs === "number"
-      ? snapshot.gpsOfflineThresholdMs
-      : 3 * 60 * 1000;
-  const age = Date.now() - providerTime;
   return (
     coordinateIsValid(snapshot.latitude, -90, 90) &&
     coordinateIsValid(snapshot.longitude, -180, 180) &&
     typeof snapshot.speed === "number" &&
     Number.isFinite(snapshot.speed) &&
-    snapshot.speed >= 0 &&
-    Number.isFinite(providerTime) &&
-    age <= threshold &&
-    age >= -5 * 60 * 1000
+    snapshot.speed >= 0
   );
 }
 
@@ -432,7 +423,7 @@ function checkGpsSnapshot(snapshot, endpoint) {
   return check(
     snapshot,
     {
-      [`${endpoint} GPS freshness and coordinates follow the API contract`]:
+      [`${endpoint} GPS availability and coordinates follow the API contract`]:
         validGpsSnapshot,
     },
     { endpoint },

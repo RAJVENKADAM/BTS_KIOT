@@ -11,7 +11,7 @@ const {
   getSocketRecoveryDelay,
   hasKnownLocationOrder,
   hasValidGpsCoordinates,
-  isGpsStale,
+  isGpsOffline,
   isIncomingLocationOlder,
   isLocationForSelection,
   createGpsLocationReconciler,
@@ -19,42 +19,23 @@ const {
   shouldRefreshRoute,
 } = require("./gpsLocationPolicy.cjs");
 
-test("GPS freshness uses the backend threshold and defaults to three minutes", () => {
-  const now = Date.parse("2026-11-04T00:03:00Z");
-  assert.equal(DEFAULT_GPS_OFFLINE_THRESHOLD_MS, 180_000);
+test("old GPS coordinates remain displayable while connectivity stays offline", () => {
+  const now = Date.parse("2026-11-04T00:03:01Z");
+  const oldOfflineLocation = {
+    latitude: 11.55,
+    longitude: 78.02,
+    status: "online",
+    is_online: true,
+    lastSuccessfulGpsUpdate: "2026-11-04T00:00:00Z",
+    gpsOfflineThresholdMs: DEFAULT_GPS_OFFLINE_THRESHOLD_MS,
+  };
+  assert.equal(hasValidGpsCoordinates(oldOfflineLocation), true);
+  assert.equal(isGpsOffline(oldOfflineLocation, now), true);
   assert.equal(
-    isGpsStale(
-      {
-        status: "online",
-        is_online: true,
-        lastSuccessfulGpsUpdate: "2026-11-04T00:00:30Z",
-        gpsOfflineThresholdMs: 180_000,
-      },
-      now,
-    ),
-    false,
-  );
-  assert.equal(
-    isGpsStale(
-      {
-        status: "online",
-        is_online: true,
-        lastSuccessfulGpsUpdate: "2026-11-04T00:00:00Z",
-        gpsOfflineThresholdMs: 120_000,
-      },
-      now,
-    ),
-    true,
-  );
-  assert.equal(
-    isGpsStale(
-      {
-        status: "online",
-        is_online: true,
-        lastSuccessfulGpsUpdate: "2026-11-04T00:00:30Z",
-      },
-      now,
-    ),
+    isGpsOffline({
+      ...oldOfflineLocation,
+      lastSuccessfulGpsUpdate: "2026-11-04T00:02:30Z",
+    }, now),
     false,
   );
 });
@@ -491,26 +472,17 @@ test("GPS coordinates must be finite and geographically valid", () => {
   );
 });
 
-test("GPS freshness timer expires at the configured offline threshold", () => {
+test("offline indicator changes at the configured threshold without expiring coordinates", () => {
   const now = Date.parse("2026-11-04T00:03:00Z");
+  const location = {
+    latitude: 11.55,
+    longitude: 78.02,
+    lastSuccessfulGpsUpdate: "2026-11-04T00:00:30Z",
+    gpsOfflineThresholdMs: 180_000,
+  };
   assert.equal(
-    getGpsFreshnessDelay(
-      {
-        lastSuccessfulGpsUpdate: "2026-11-04T00:00:30Z",
-        gpsOfflineThresholdMs: 180_000,
-      },
-      now,
-    ),
+    getGpsFreshnessDelay(location, now),
     30_001,
   );
-  assert.equal(
-    getGpsFreshnessDelay(
-      {
-        lastSuccessfulGpsUpdate: "2026-11-04T00:00:00Z",
-        gpsOfflineThresholdMs: 180_000,
-      },
-      now,
-    ),
-    1,
-  );
+  assert.equal(hasValidGpsCoordinates(location), true);
 });

@@ -102,7 +102,7 @@ test("students can join only their resolved bus and cannot request another bus",
     success: true,
     assignmentStatus: "assigned",
     busNo: "21",
-    gpsStatus: "fresh",
+    gpsStatus: "available",
   };
   const harness = createHarness({
     resolveStudentAssignmentFn: async (userId) => {

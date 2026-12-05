@@ -68,7 +68,7 @@ function shouldRefreshRoute(previousPoint, nextPoint) {
   );
 }
 
-function isGpsStale(data, now = Date.now()) {
+function isGpsOffline(data, now = Date.now()) {
   if (!data) return true;
 
   const status = String(data.status || "").toLowerCase();
@@ -394,7 +394,7 @@ module.exports = {
   getSocketRecoveryDelay,
   hasKnownLocationOrder,
   hasValidGpsCoordinates,
-  isGpsStale,
+  isGpsOffline,
   isIncomingLocationOlder,
   isLocationForSelection,
   isStrictlyNewerLocation,

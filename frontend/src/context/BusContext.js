@@ -29,6 +29,10 @@ const {
   shouldReconnectAfterServerDisconnect,
 } = require("../utils/socketConnectionPolicy.cjs");
 const { logSocketDiagnostic } = require("../utils/socketDiagnostics.cjs");
+const {
+  hasValidGpsCoordinates,
+  isGpsOffline,
+} = require("../utils/gpsLocationPolicy.cjs");
 
 const BusContext = createContext();
 
@@ -109,29 +113,17 @@ const busReducer = (state, action) => {
           state.assignment.locationVersion,
         ) <= 0
       ) return state;
-      const providerTime = Date.parse(location.providerTimestamp);
-      const gpsAge = Date.now() - providerTime;
-      const fresh =
-        location.is_online === true &&
-        Number.isFinite(location.latitude) &&
-        Number.isFinite(location.longitude) &&
-        location.latitude >= -90 &&
-        location.latitude <= 90 &&
-        location.longitude >= -180 &&
-        location.longitude <= 180 &&
-        Number.isFinite(providerTime) &&
-        gpsAge <= (Number(location.gpsOfflineThresholdMs) || 180_000) &&
-        gpsAge >= -300_000;
+      const hasCoordinates = hasValidGpsCoordinates(location);
       const assignment = {
         ...state.assignment,
         ...location,
         busNo: state.assignment.busNo,
         previewNumber: state.assignment.previewNumber,
         effectivePreviewNumber: state.assignment.effectivePreviewNumber,
-        latitude: fresh ? location.latitude : null,
-        longitude: fresh ? location.longitude : null,
-        gpsStatus: fresh ? "fresh" : Number.isFinite(providerTime) ? "stale" : "unavailable",
-        status: fresh ? "online" : "offline",
+        latitude: hasCoordinates ? location.latitude : null,
+        longitude: hasCoordinates ? location.longitude : null,
+        gpsStatus: hasCoordinates ? "available" : "unavailable",
+        status: isGpsOffline(location) ? "offline" : "online",
       };
       return {
         ...state,

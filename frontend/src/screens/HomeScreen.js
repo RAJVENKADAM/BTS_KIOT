@@ -25,7 +25,7 @@
  * ──────────────
  * - Assigned buses auto-load from the user profile.
  * - Marker only shows when shouldShowBusMarker evaluates to true — never falls
- *   back to stale lastGoodLocation for a failed lookup.
+ *   back to last-known coordinates for a failed lookup.
  *
  * Bus Status Detection:
  * ──────────────────────
@@ -71,7 +71,7 @@ const {
   getSocketRecoveryDelay,
   hasValidGpsCoordinates,
   hasKnownLocationOrder,
-  isGpsStale,
+  isGpsOffline,
   isLocationForSelection,
   createGpsLocationReconciler,
 } = require("../utils/gpsLocationPolicy.cjs");
@@ -209,20 +209,15 @@ const HomeScreen = () => {
       if (!reconciliation.accepted) return;
       latestGpsOrderRef.current = getLocationOrder(data);
 
-      const hasFreshCoordinates =
-        hasValidGpsCoordinates(data) && !isGpsStale(data);
+      const hasCoordinates = hasValidGpsCoordinates(data);
       const nextBusData = {
         ...(currentBusData || {}),
         ...data,
         busNo: data.busNo ?? data.bus_no ?? selected,
         bus_no: data.bus_no ?? selected,
         previewNumber: data.previewNumber ?? currentPreview ?? undefined,
-        latitude: hasFreshCoordinates
-          ? data.latitude
-          : null,
-        longitude: hasFreshCoordinates
-          ? data.longitude
-          : null,
+        latitude: hasCoordinates ? data.latitude : null,
+        longitude: hasCoordinates ? data.longitude : null,
         speed: data.speed ?? currentBusData?.speed ?? 0,
         source: data.source || currentBusData?.source || "gps",
         isBusActiveInCurrentPlan:
@@ -235,15 +230,12 @@ const HomeScreen = () => {
       const inactive =
         nextBusData.isBusActiveInCurrentPlan === false ||
         !!nextBusData.notActiveMessage;
-      const live =
-        !inactive &&
-        hasFreshCoordinates;
-      nextBusData._isOffline = !live;
+      const offline =
+        inactive || !hasCoordinates || isGpsOffline(data);
+      nextBusData._isOffline = offline;
       nextBusData._markerStatus = inactive
         ? "inactive"
-        : live
-          ? "moving"
-          : "offline";
+        : offline ? "offline" : "moving";
       busDataRef.current = nextBusData;
 
       const visibleLocationChanged = [
@@ -262,17 +254,17 @@ const HomeScreen = () => {
       ].some((property) => !Object.is(currentBusData?.[property], nextBusData[property]));
       if (visibleLocationChanged) {
         setBusData(nextBusData);
-        setLastGoodLocation(live ? nextBusData : null);
+        setLastGoodLocation(hasCoordinates ? nextBusData : null);
       }
-      setLocationStatus(live ? "live" : "offline");
-      setIsOffline(!live);
-      setMarkerStatus(inactive ? "inactive" : live ? "moving" : "offline");
+      setLocationStatus(offline ? "offline" : "live");
+      setIsOffline(offline);
+      setMarkerStatus(nextBusData._markerStatus);
       setTrackingError(
         inactive
           ? "Your bus is inactive."
-          : live
+          : hasCoordinates
             ? null
-            : "Bus is offline or no live GPS is available right now.",
+            : "No GPS location is available right now.",
       );
       setNoBusFound(false);
       setIsBusFound(true);
@@ -294,19 +286,21 @@ const HomeScreen = () => {
   useEffect(() => {
     if (!busData || locationStatus !== "live") return undefined;
     let timer;
-    const updateFreshness = () => {
+    const updateOfflineStatus = () => {
       const currentLocation = busDataRef.current;
       if (!currentLocation) return;
       const delay = getGpsFreshnessDelay(currentLocation);
       if (delay > 0) {
-        timer = setTimeout(updateFreshness, delay);
+        timer = setTimeout(updateOfflineStatus, delay);
         return;
       }
-      if (!isGpsStale(currentLocation)) return;
+      if (!isGpsOffline(currentLocation)) return;
       setLocationStatus("offline");
       setIsOffline(true);
       setMarkerStatus("offline");
-      setTrackingError("Bus is offline or no live GPS is available right now.");
+      if (!hasValidGpsCoordinates(currentLocation)) {
+        setTrackingError("No GPS location is available right now.");
+      }
       setBusData((current) =>
         current ? { ...current, _isOffline: true, _markerStatus: "offline" } : current,
       );
@@ -314,7 +308,7 @@ const HomeScreen = () => {
         current ? { ...current, _isOffline: true, _markerStatus: "offline" } : current,
       );
     };
-    timer = setTimeout(updateFreshness, getGpsFreshnessDelay(busData));
+    timer = setTimeout(updateOfflineStatus, getGpsFreshnessDelay(busData));
     return () => clearTimeout(timer);
   }, [busData, locationStatus]);
 
@@ -359,38 +353,34 @@ const HomeScreen = () => {
       return;
     }
 
-    const hasFreshCoordinates =
-      assignment.gpsStatus === "fresh" &&
-      hasValidGpsCoordinates(assignment) &&
-      !isGpsStale(assignment);
+    const hasCoordinates =
+      assignment.gpsStatus !== "unavailable" &&
+      hasValidGpsCoordinates(assignment);
+    const offline = !hasCoordinates || isGpsOffline(assignment);
     const inactive = assignment.isBusActiveInCurrentPlan === false;
     const nextBusData = {
       ...assignment,
       busNo: assignedBusNo,
       previewNumber,
-      _isOffline: !hasFreshCoordinates,
+      _isOffline: offline,
       _markerStatus: inactive
         ? "inactive"
-        : hasFreshCoordinates
-          ? "moving"
-          : "offline",
+        : offline ? "offline" : "moving",
     };
     busDataRef.current = nextBusData;
     setBusData(nextBusData);
     setIsBusFound(true);
-    setIsOffline(!hasFreshCoordinates);
-    setLocationStatus(hasFreshCoordinates ? "live" : "offline");
+    setIsOffline(offline);
+    setLocationStatus(offline ? "offline" : "live");
     setMarkerStatus(nextBusData._markerStatus);
     setTrackingError(
       inactive
         ? assignment.notActiveMessage || "Your assigned bus is unavailable."
-        : hasFreshCoordinates
+        : hasCoordinates
           ? null
-          : assignment.gpsStatus === "stale"
-            ? "GPS data is stale. Waiting for a fresh location."
-            : "No fresh GPS location is available for your assigned bus.",
+          : "No GPS location is available for your assigned bus.",
     );
-    if (hasFreshCoordinates) {
+    if (hasCoordinates) {
       setLastGoodLocation(nextBusData);
     } else {
       setLastGoodLocation(null);
@@ -562,7 +552,7 @@ const HomeScreen = () => {
           return;
         }
 
-        if (isGpsStale(data) || !hasValidCoords) {
+        if (isGpsOffline(data) || !hasValidCoords) {
           const offlineData = {
             ...data,
             busNo: data.previewNumber || data || assignedBusNo,
@@ -749,10 +739,11 @@ const HomeScreen = () => {
         const inactive =
           nextBusData.isBusActiveInCurrentPlan === false ||
           !!nextBusData.notActiveMessage;
+        const hasCoordinates = hasValidGpsCoordinates(nextBusData);
         const live =
           !inactive &&
-          hasValidGpsCoordinates(nextBusData) &&
-          !isGpsStale(nextBusData);
+          hasCoordinates &&
+          !isGpsOffline(nextBusData);
         nextBusData._isOffline = !live;
         nextBusData._markerStatus = inactive
           ? "inactive"
@@ -761,16 +752,16 @@ const HomeScreen = () => {
             : "offline";
         busDataRef.current = nextBusData;
         setBusData(nextBusData);
-        setLastGoodLocation(live ? nextBusData : null);
+        setLastGoodLocation(hasCoordinates ? nextBusData : null);
         setLocationStatus(live ? "live" : "offline");
         setIsOffline(!live);
         setMarkerStatus(inactive ? "inactive" : live ? "moving" : "offline");
         setTrackingError(
           inactive
             ? "Your bus is inactive."
-            : live
+            : hasCoordinates
               ? null
-              : "Bus is offline or no live GPS is available right now.",
+              : "No GPS location is available right now.",
         );
         setNoBusFound(false);
         setIsBusFound(true);
@@ -863,7 +854,7 @@ const HomeScreen = () => {
             const offline =
               inactive ||
               !hasValidGpsCoordinates(reconciledBus) ||
-              isGpsStale(reconciledBus);
+              isGpsOffline(reconciledBus);
             setBusData(reconciledBus);
             setLastGoodLocation(reconciledBus);
             setRoutesData(nextRoutes);
@@ -977,7 +968,7 @@ const HomeScreen = () => {
               if (!reconciliation.accepted) return;
               const reconciledBus = reconciliation.location;
               const isOffline =
-                !hasValidGpsCoordinates(reconciledBus) || isGpsStale(reconciledBus);
+                !hasValidGpsCoordinates(reconciledBus) || isGpsOffline(reconciledBus);
               setBusData({
                 ...reconciledBus,
                 _isOffline: isOffline,
@@ -1042,7 +1033,7 @@ const HomeScreen = () => {
           const offline =
             inactive ||
             !hasValidGpsCoordinates(reconciledBusData) ||
-            isGpsStale(reconciledBusData);
+            isGpsOffline(reconciledBusData);
           setIsOffline(offline);
           setLocationStatus(offline ? "offline" : "live");
         })
@@ -1221,7 +1212,7 @@ const HomeScreen = () => {
 
         const hasPreviewCoords = hasValidGpsCoordinates(data);
 
-        if (isGpsStale(data) || !hasPreviewCoords) {
+        if (isGpsOffline(data) || !hasPreviewCoords) {
           setBusData({ ...data, previewNumber: query, busNo: nextBusNo });
           setLastGoodLocation({
             ...data,
@@ -1303,7 +1294,7 @@ const HomeScreen = () => {
         }
 
         if (hasValidGpsCoordinates(data)) {
-          if (isGpsStale(data)) {
+          if (isGpsOffline(data)) {
             setBusData({ ...data, source: data.source || "gps" });
             setLastGoodLocation({ ...data, source: data.source || "gps" });
             setLocationStatus("offline");
@@ -1442,7 +1433,7 @@ const HomeScreen = () => {
           <Text style={styles.etaLabel}>Distance to College</Text>
           <View style={styles.etaRow}>
             <View style={styles.etaItem}>
-              {isOffline ? (
+              {isOffline && !hasValidGpsCoordinates(displayBusData) ? (
                 <>
                   <Text style={styles.etaValue}>OFFLINE</Text>
                   <Text style={styles.etaSubtext}>Location unavailable</Text>
@@ -1450,7 +1441,9 @@ const HomeScreen = () => {
               ) : (
                 <>
                   <Text style={styles.etaValue}>{distance.toFixed(1)} KM</Text>
-                  <Text style={styles.etaSubtext}>KIOT Campus</Text>
+                  <Text style={styles.etaSubtext}>
+                    {isOffline ? "Last known location" : "KIOT Campus"}
+                  </Text>
                 </>
               )}
             </View>

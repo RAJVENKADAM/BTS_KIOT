@@ -22,8 +22,6 @@ const normalizeBusNumber = require("../utils/normalizeBusNumber");
 
 const GLOBAL_ACTIVE_PLAN_KEY = "global_active_plan";
 const DEFAULT_PLAN_NAMES = new Set(["PLAN A", "PLAN B", "PLAN C", "PLAN D"]);
-const GPS_OFFLINE_THRESHOLD_MS =
-  Number(process.env.GPS_OFFLINE_THRESHOLD_MS) || 3 * 60 * 1000;
 const MAX_REPLACEMENT_DEPTH = 20;
 const ASSIGNMENT_CACHE_TTL_MS = 60_000;
 const assignmentCoreCache = createBoundedCache({
@@ -40,7 +38,7 @@ function isValidCoordinate(value, minimum, maximum) {
   return Number.isFinite(value) && value >= minimum && value <= maximum;
 }
 
-function getLocationStatus(location, now = Date.now()) {
+function getLocationStatus(location) {
   if (
     !location ||
     !isValidCoordinate(location.latitude, -90, 90) ||
@@ -48,14 +46,7 @@ function getLocationStatus(location, now = Date.now()) {
   ) {
     return "unavailable";
   }
-  const providerTime = Date.parse(location.providerTimestamp);
-  if (!Number.isFinite(providerTime)) return "stale";
-  const age = now - providerTime;
-  return location.is_online === true &&
-    age <= GPS_OFFLINE_THRESHOLD_MS &&
-    age >= -5 * 60 * 1000
-    ? "fresh"
-    : "stale";
+  return "available";
 }
 
 async function findBusByAssignment(busNumber) {
@@ -214,10 +205,11 @@ function getPublicAssignmentSnapshot(assignment) {
       : assignment.assignmentStatus === "unassigned"
         ? "No bus is assigned to you for today's service."
         : "Your assigned bus or route is unavailable for today's service.",
-    latitude: locationStatus === "fresh" ? location?.latitude ?? null : null,
-    longitude: locationStatus === "fresh" ? location?.longitude ?? null : null,
-    speed: locationStatus === "fresh" ? location?.speed ?? 0 : 0,
-    status: locationStatus === "fresh" ? "online" : "offline",
+    latitude: locationStatus === "available" ? location.latitude : null,
+    longitude: locationStatus === "available" ? location.longitude : null,
+    speed: locationStatus === "available" ? location.speed ?? 0 : 0,
+    status: location?.is_online === true ? "online" : "offline",
+    is_online: location?.is_online === true,
     gpsStatus: locationStatus,
     source: locationStatus === "unavailable" ? "offline" : location?.source || "offline",
     lastSuccessfulGpsUpdate: location?.lastSuccessfulGpsUpdate ?? null,
@@ -227,7 +219,6 @@ function getPublicAssignmentSnapshot(assignment) {
         ? null
         : String(location.locationVersion),
     lastUpdated: location?.lastSuccessfulGpsUpdate ?? null,
-    gpsOfflineThresholdMs: GPS_OFFLINE_THRESHOLD_MS,
     stops: activeStops,
     hasStops: activeStops.length > 0,
   };
@@ -522,7 +513,6 @@ async function reconcileStudentSockets(userIds) {
 }
 
 module.exports = {
-  GPS_OFFLINE_THRESHOLD_MS,
   getLocationStatus,
   getPublicAssignmentSnapshot,
   getSocketAssignmentConfirmation,
