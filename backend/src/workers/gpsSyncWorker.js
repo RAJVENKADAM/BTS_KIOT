@@ -148,54 +148,18 @@ function updateGpsReadCache(busId, bus, previousLocation, update) {
   }
 }
 
-function publishUnpersistedLocationUpdate(
-  bus,
-  previousLocation,
-  providerLocation,
-  now,
-  staleThresholdMs,
-) {
-  const io = require("../socket").getIO();
-  if (!io) return;
-
-  const rooms = getLocationPublicationRooms(bus);
-  let broadcaster = io;
-  for (const room of rooms) broadcaster = broadcaster.to(room);
-  const locationVersion =
-    previousLocation?.locationVersion == null
-      ? "0"
-      : String(previousLocation.locationVersion);
-  broadcaster.emit("locationUpdate", {
-    previewNumber: bus.preview_number ?? null,
-    latitude: providerLocation.latitude,
-    longitude: providerLocation.longitude,
-    speed: providerLocation.speed ?? 0,
-    status: "online",
-    source: previousLocation?.source || "gps",
-    is_online: true,
-    lastSuccessfulGpsUpdate: now,
-    lastUpdated: now,
-    providerTimestamp: new Date(providerLocation.providerTimestamp),
-    locationVersion,
-    gpsOfflineThresholdMs: staleThresholdMs,
-    eventId: `${String(bus._id)}:${locationVersion}:${new Date(
-      providerLocation.providerTimestamp,
-    ).getTime()}`,
-  });
-}
-
-function isProviderTimestampNewerExpression(providerTimestamp) {
-  const providerTimestampType = { $type: "$providerTimestamp" };
+function isLocationPollNewerExpression(polledAt) {
+  const lastSuccessfulUpdateType = { $type: "$lastSuccessfulGpsUpdate" };
   return {
     $expr: {
       $or: [
         {
-          $in: [providerTimestampType, ["missing", "null"]],
+          $in: [lastSuccessfulUpdateType, ["missing", "null"]],
         },
         {
           $and: [
-            { $eq: [providerTimestampType, "date"] },
-            { $lt: ["$providerTimestamp", providerTimestamp] },
+            { $eq: [lastSuccessfulUpdateType, "date"] },
+            { $lt: ["$lastSuccessfulGpsUpdate", polledAt] },
           ],
         },
       ],
@@ -761,7 +725,11 @@ class GpsSyncWorker {
       const now = new Date();
       const gpsWriteOperations = [];
       const rejectedProviderDevices = new Set();
-      const rejectProviderUpdate = (providerLocation, reason) => {
+      const diagnoseProviderTimestamp = (
+        providerLocation,
+        reason,
+        previousTimestamp,
+      ) => {
         const key = providerLocation?.deviceId || providerLocation?.regNo;
         if (key && rejectedProviderDevices.has(String(key))) return;
         if (key) rejectedProviderDevices.add(String(key));
@@ -772,11 +740,19 @@ class GpsSyncWorker {
         } else {
           metrics.staleProviderUpdates++;
         }
-        metrics.processingFailures++;
-        logGpsEvent("GPS_PROVIDER_UPDATE_REJECTED", {
-          cycleId,
-          reason,
-        });
+        if (reason === "STALE_PROVIDER_TIMESTAMP") {
+          logStaleTimestampDiagnostic(
+            providerLocation,
+            now,
+            this.staleThresholdMs,
+            previousTimestamp,
+          );
+        } else {
+          logGpsEvent("GPS_PROVIDER_TIMESTAMP_DIAGNOSTIC", {
+            cycleId,
+            reason,
+          });
+        }
       };
 
       for (const device of realGpsDevices) {
@@ -798,49 +774,6 @@ class GpsSyncWorker {
         const providerTimestamp = providerLocation.providerTimestamp
           ? new Date(providerLocation.providerTimestamp)
           : null;
-        const providerTime = providerTimestamp?.getTime();
-        const previousProviderTime = device.providerTimestamp
-          ? new Date(device.providerTimestamp).getTime()
-          : NaN;
-        let rejectionReason = null;
-        if (!Number.isFinite(providerTime)) {
-          rejectionReason = "MISSING_OR_INVALID_PROVIDER_TIMESTAMP";
-        } else if (providerTime > now.getTime() + 5 * 60 * 1000) {
-          rejectionReason = "FUTURE_PROVIDER_TIMESTAMP";
-        } else if (now.getTime() - providerTime > this.staleThresholdMs) {
-          rejectionReason = "STALE_PROVIDER_TIMESTAMP";
-        } else if (
-          Number.isFinite(previousProviderTime) &&
-          providerTime <= previousProviderTime
-        ) {
-          rejectionReason =
-            providerTime === previousProviderTime
-              ? "DUPLICATE_PROVIDER_TIMESTAMP"
-              : "OUT_OF_ORDER_PROVIDER_TIMESTAMP";
-        }
-        if (rejectionReason) {
-          if (rejectionReason === "STALE_PROVIDER_TIMESTAMP") {
-            logStaleTimestampDiagnostic(
-              providerLocation,
-              now,
-              this.staleThresholdMs,
-              device.providerTimestamp,
-            );
-          }
-          rejectProviderUpdate(providerLocation, rejectionReason);
-          gpsWriteOperations.push({
-            model: this.GpsDevice,
-            method: "updateOne",
-            filter: { _id: device._id, is_active: true },
-            update: {
-              $set: {
-                healthStatus: "STALE",
-                lastErrorCode: "STALE_PROVIDER_UPDATE",
-              },
-            },
-          });
-          continue;
-        }
         gpsWriteOperations.push({
           model: this.GpsDevice,
           method: "updateOne",
@@ -852,7 +785,10 @@ class GpsSyncWorker {
               lastSuccessfulUpdate: now,
               lastLatitude: providerLocation.latitude,
               lastLongitude: providerLocation.longitude,
-              ...(providerTimestamp ? { providerTimestamp } : {}),
+              ...(providerTimestamp &&
+              Number.isFinite(providerTimestamp.getTime())
+                ? { providerTimestamp }
+                : {}),
             },
           },
         });
@@ -899,33 +835,28 @@ class GpsSyncWorker {
             const previousProviderTime = previousLocation?.providerTimestamp
               ? new Date(previousLocation.providerTimestamp).getTime()
               : NaN;
-            let rejectionReason = null;
+            let timestampDiagnostic = null;
             if (!Number.isFinite(providerTime)) {
-              rejectionReason = "MISSING_OR_INVALID_PROVIDER_TIMESTAMP";
+              timestampDiagnostic = "MISSING_OR_INVALID_PROVIDER_TIMESTAMP";
             } else if (providerTime > now.getTime() + 5 * 60 * 1000) {
-              rejectionReason = "FUTURE_PROVIDER_TIMESTAMP";
+              timestampDiagnostic = "FUTURE_PROVIDER_TIMESTAMP";
             } else if (now.getTime() - providerTime > this.staleThresholdMs) {
-              rejectionReason = "STALE_PROVIDER_TIMESTAMP";
+              timestampDiagnostic = "STALE_PROVIDER_TIMESTAMP";
             } else if (
               Number.isFinite(previousProviderTime) &&
               providerTime <= previousProviderTime
             ) {
-              rejectionReason =
+              timestampDiagnostic =
                 providerTime === previousProviderTime
                   ? "DUPLICATE_PROVIDER_TIMESTAMP"
                   : "OUT_OF_ORDER_PROVIDER_TIMESTAMP";
             }
-            if (rejectionReason) {
-              if (rejectionReason === "STALE_PROVIDER_TIMESTAMP") {
-                logStaleTimestampDiagnostic(
-                  providerLocation,
-                  now,
-                  this.staleThresholdMs,
-                  previousLocation?.providerTimestamp,
-                );
-              }
-              rejectProviderUpdate(providerLocation, rejectionReason);
-              continue;
+            if (timestampDiagnostic) {
+              diagnoseProviderTimestamp(
+                providerLocation,
+                timestampDiagnostic,
+                previousLocation?.providerTimestamp,
+              );
             }
             const previousTimestamp = previousLocation?.lastSuccessfulGpsUpdate
               ? new Date(previousLocation.lastSuccessfulGpsUpdate).getTime()
@@ -954,54 +885,15 @@ class GpsSyncWorker {
               is_online: true,
               lastSuccessfulGpsUpdate: now,
               lastUpdated: now,
-              ...(providerTimestamp ? { providerTimestamp } : {}),
+              ...(providerTimestamp && Number.isFinite(providerTime)
+                ? { providerTimestamp }
+                : {}),
             };
             updateGpsReadCache(busId, bus, previousLocation, update);
-            if (process.env.NODE_ENV !== "test") {
-              const previousProviderTimestamp =
-                previousLocation?.providerTimestamp == null
-                  ? NaN
-                  : new Date(previousLocation.providerTimestamp).getTime();
-              const previousStateWasStale =
-                previousLocation?.is_online !== true ||
-                !Number.isFinite(previousProviderTimestamp) ||
-                now.getTime() - previousProviderTimestamp >
-                  this.staleThresholdMs ||
-                now.getTime() - previousProviderTimestamp < -5 * 60 * 1000;
-              const elapsedSincePersistedWrite =
-                previousLocation?.lastSuccessfulGpsUpdate == null
-                  ? NaN
-                  : now.getTime() -
-                    new Date(
-                      previousLocation.lastSuccessfulGpsUpdate,
-                    ).getTime();
-              const movedMeters = previousLocation
-                ? distanceMeters(previousLocation, providerLocation)
-                : Infinity;
-              const canThrottle =
-                !previousStateWasStale &&
-                Number.isFinite(movedMeters) &&
-                movedMeters < 15 &&
-                Number.isFinite(elapsedSincePersistedWrite) &&
-                elapsedSincePersistedWrite >= 0 &&
-                elapsedSincePersistedWrite < 60_000;
-              if (canThrottle) {
-                publishUnpersistedLocationUpdate(
-                  bus,
-                  previousLocation,
-                  providerLocation,
-                  now,
-                  this.staleThresholdMs,
-                );
-                continue;
-              }
-            }
-            const newerTimestampFilter =
-              isProviderTimestampNewerExpression(providerTimestamp);
             metrics.acceptedProviderUpdates++;
             locationFilter = {
               bus_id: busId,
-              ...newerTimestampFilter,
+              ...isLocationPollNewerExpression(now),
             };
             staleOnNoMatch = true;
           } else {

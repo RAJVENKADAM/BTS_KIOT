@@ -325,7 +325,7 @@ test("distributed fencing is applied to every GPS device and live-location write
     },
   });
 
-  test("missing and invalid provider timestamps are rejected without substituting arrival time", async () => {
+  test("valid GPS coordinates refresh location freshness when provider timestamps are missing or invalid", async () => {
     for (const providerTimestamp of [null, "not-a-date"]) {
       const records = [];
       const originalLog = console.log;
@@ -344,20 +344,23 @@ test("distributed fencing is applied to every GPS device and live-location write
         console.log = originalLog;
       }
 
-      assert.equal(updates.length, 0);
+      assert.equal(updates.length, 1);
+      assert.ok(updates[0].operation.$set.lastSuccessfulGpsUpdate instanceof Date);
+      assert.equal("providerTimestamp" in updates[0].operation.$set, false);
       assert.equal(
         worker.getStatus().lastCycle.missingProviderTimestampUpdates,
         1,
       );
+      assert.equal(worker.getStatus().lastCycle.acceptedProviderUpdates, 1);
       assert.equal(
-        records.find((record) => record.event === "GPS_PROVIDER_UPDATE_REJECTED")
+        records.find((record) => record.event === "GPS_PROVIDER_TIMESTAMP_DIAGNOSTIC")
           ?.reason,
         "MISSING_OR_INVALID_PROVIDER_TIMESTAMP",
       );
     }
   });
 
-  test("provider updates with older or equal timestamps are rejected as stale or duplicates", async () => {
+  test("current GPS snapshots update location despite older or repeated provider timestamps", async () => {
     const previousTimestamp = new Date(Date.now() - 10_000);
     for (const [providerTimestamp, reason, metric] of [
       [
@@ -393,10 +396,12 @@ test("distributed fencing is applied to every GPS device and live-location write
         console.log = originalLog;
       }
 
-      assert.equal(updates.length, 0);
+      assert.equal(updates.length, 1);
+      assert.equal(updates[0].operation.$set.latitude, 10);
+      assert.ok(updates[0].operation.$set.lastSuccessfulGpsUpdate instanceof Date);
       assert.equal(worker.getStatus().lastCycle[metric], 1);
       assert.equal(
-        records.find((record) => record.event === "GPS_PROVIDER_UPDATE_REJECTED")
+        records.find((record) => record.event === "GPS_PROVIDER_TIMESTAMP_DIAGNOSTIC")
           ?.reason,
         reason,
       );
@@ -454,6 +459,8 @@ test("distributed fencing is applied to every GPS device and live-location write
       diagnostic.storedWatermarkTimestamp,
       storedWatermark.toISOString(),
     );
+    assert.equal(worker.getStatus().lastCycle.acceptedProviderUpdates, 1);
+    assert.equal(worker.getStatus().lastCycle.processingFailures, 0);
     assert.deepEqual(Object.keys(diagnostic).sort(), [
       "event",
       "originalTimestampValueType",
@@ -467,7 +474,7 @@ test("distributed fencing is applied to every GPS device and live-location write
     assert.equal(JSON.stringify(diagnostic).includes("sensitive-device-id"), false);
   });
 
-  test("atomic provider timestamp predicate rejects a write superseded after the worker read", async () => {
+  test("atomic location-poll predicate rejects a write superseded after the worker read", async () => {
     const previousTimestamp = new Date(Date.now() - 10_000);
     const incomingTimestamp = new Date(previousTimestamp.getTime() + 1_000);
     const { worker, updates } = createWorker({
@@ -490,10 +497,12 @@ test("distributed fencing is applied to every GPS device and live-location write
         assert.equal(filter.bus_id, "bus-1");
         assert.ok(filter.$expr);
         assert.deepEqual(filter.$expr.$or[1].$and[0], {
-          $eq: [{ $type: "$providerTimestamp" }, "date"],
+          $eq: [{ $type: "$lastSuccessfulGpsUpdate" }, "date"],
         });
+        const polledAt = filter.$expr.$or[1].$and[1].$lt[1];
+        assert.ok(polledAt instanceof Date);
         assert.deepEqual(filter.$expr.$or[1].$and[1], {
-          $lt: ["$providerTimestamp", incomingTimestamp],
+          $lt: ["$lastSuccessfulGpsUpdate", polledAt],
         });
         return { matchedCount: 0, upsertedCount: 0 };
       },
