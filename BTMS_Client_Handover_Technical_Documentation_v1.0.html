@@ -1,0 +1,2331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>BTMS | Software Project Handover and Technical Documentation</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 20mm 18mm 19mm 18mm;
+      }
+      body {
+        font-family: Arial, "Liberation Sans", sans-serif;
+        color: #243247;
+        font-size: 10pt;
+        line-height: 1.42;
+      }
+      h1,
+      h2,
+      h3 {
+        color: #123253;
+        page-break-after: avoid;
+      }
+      h1 {
+        font-size: 23pt;
+        margin: 0 0 12pt;
+      }
+      h2 {
+        font-size: 16pt;
+        margin: 20pt 0 7pt;
+        border-bottom: 1.4pt solid #16a6a1;
+        padding-bottom: 4pt;
+      }
+      h3 {
+        font-size: 11.5pt;
+        margin: 13pt 0 4pt;
+      }
+      p {
+        margin: 4pt 0 8pt;
+      }
+      ul,
+      ol {
+        margin: 3pt 0 9pt 18pt;
+        padding: 0;
+      }
+      li {
+        margin: 2pt 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 7pt 0 12pt;
+        font-size: 9pt;
+        page-break-inside: auto;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        page-break-inside: avoid;
+      }
+      th {
+        background: #123253;
+        color: #fff;
+        text-align: left;
+        font-weight: bold;
+      }
+      th,
+      td {
+        border: 0.6pt solid #b9c9d6;
+        padding: 5pt 6pt;
+        vertical-align: top;
+      }
+      tr:nth-child(even) td {
+        background: #f1f6f8;
+      }
+      code {
+        font-family: "Courier New", monospace;
+        font-size: 8.5pt;
+        color: #163f5d;
+      }
+      pre {
+        white-space: pre-wrap;
+        background: #eff5f7;
+        border-left: 3pt solid #16a6a1;
+        padding: 8pt;
+        font-family: "Courier New", monospace;
+        font-size: 8pt;
+      }
+      .cover {
+        height: 245mm;
+        page-break-after: always;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .brand {
+        color: #16a6a1;
+        font-size: 12pt;
+        letter-spacing: 3pt;
+        font-weight: bold;
+      }
+      .cover h1 {
+        font-size: 32pt;
+        margin: 13pt 0 5pt;
+      }
+      .subtitle {
+        color: #536a7c;
+        font-size: 17pt;
+        margin-bottom: 24pt;
+      }
+      .cover-rule {
+        width: 78pt;
+        border-top: 5pt solid #16a6a1;
+        margin: 4pt 0 22pt;
+      }
+      .cover-meta {
+        border-left: 3pt solid #16a6a1;
+        padding: 10pt 14pt;
+        background: #f1f6f8;
+        width: 82%;
+      }
+      .small {
+        color: #5b6d7a;
+        font-size: 8.5pt;
+      }
+      .callout {
+        background: #eaf5f5;
+        border-left: 3pt solid #16a6a1;
+        padding: 8pt 10pt;
+        margin: 8pt 0 12pt;
+      }
+      .warning {
+        background: #fff5e7;
+        border-left: 3pt solid #d88a26;
+        padding: 8pt 10pt;
+        margin: 8pt 0 12pt;
+      }
+      .muted {
+        color: #5b6d7a;
+      }
+      .center {
+        text-align: center;
+      }
+      .chapter {
+        page-break-before: always;
+      }
+      .no-break {
+        page-break-inside: avoid;
+      }
+      .tag {
+        color: #0c7775;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="cover">
+      <div class="brand">BTMS</div>
+      <h1>Bus Tracking<br />Management System</h1>
+      <div class="subtitle">
+        Software Project Handover<br />and Technical Documentation
+      </div>
+      <div class="cover-rule"></div>
+      <div class="cover-meta">
+        <p>
+          <strong>Submitted to</strong><br />Knowledge Institute of Technology
+          (Autonomous)<br />Salem, Tamil Nadu, India
+        </p>
+        <p>
+          <strong>Project mentor</strong><br />Mrs. J. Arthipriyadharshini (AP /
+          IT)
+        </p>
+        <p>
+          <strong>Developer</strong><br />Rajvenkadam S, B.Tech. (Information
+          Technology)
+        </p>
+        <p>
+          <strong>Document version</strong> 1.0 &nbsp; | &nbsp;
+          <strong>Prepared</strong> 02 December 2026
+        </p>
+        <p>
+          <strong>Document status</strong><br />Implementation-aligned handover
+          baseline; institutional review and acceptance remain pending.
+        </p>
+      </div>
+      <p class="small" style="margin-top: 12pt">
+        Developer and mentor details are retained from the uploaded draft.
+        Verify spelling, designation and institutional approval before
+        submission.
+      </p>
+      <p class="small" style="margin-top: 24pt">
+        BTMS-DOC-001 &nbsp; • &nbsp; Prepared from the project source tree and
+        repository evidence available on 02 December 2026
+      </p>
+    </section>
+
+    <section>
+      <h2>Document control</h2>
+      <table>
+        <tbody>
+          <tr>
+            <th>Field</th>
+            <th>Value</th>
+          </tr>
+          <tr>
+            <td>Document ID</td>
+            <td>BTMS-DOC-001</td>
+          </tr>
+          <tr>
+            <td>System name</td>
+            <td>Bus Tracking Management System (BTMS)</td>
+          </tr>
+          <tr>
+            <td>Institution</td>
+            <td>Knowledge Institute of Technology (KIOT), Salem</td>
+          </tr>
+          <tr>
+            <td>Document version</td>
+            <td>1.0 — implementation-aligned revision</td>
+          </tr>
+          <tr>
+            <td>Prepared date</td>
+            <td>02 December 2026</td>
+          </tr>
+          <tr>
+            <td>Evidence baseline</td>
+            <td>
+              Repository files and automated/load-test reports inspected through
+              02 December 2026. A release commit/tag was not recorded in the
+              supplied materials.
+            </td>
+          </tr>
+          <tr>
+            <td>Approval status</td>
+            <td>
+              Pending review by the institution and designated system owner.
+              This document does not constitute operational acceptance or
+              production certification.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Revision history</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Version</th>
+            <th>Date</th>
+            <th>Summary</th>
+            <th>Author</th>
+          </tr>
+          <tr>
+            <td>0.1–0.2</td>
+            <td>As recorded in source draft</td>
+            <td>Initial outline and draft handover content.</td>
+            <td>Rajvenkadam S</td>
+          </tr>
+          <tr>
+            <td>1.0</td>
+            <td>02 December 2026</td>
+            <td>
+              Reconciled functionality, architecture, APIs, operations and
+              validation statements against the current repository; corrected
+              document metadata and separated verified facts from pending
+              decisions.
+            </td>
+            <td>Rajvenkadam S</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>How to read this document.</strong> “Implemented” describes
+        behavior supported by the inspected code. “Tested” is limited to the
+        named test evidence and configuration. Hosting ownership, production
+        health, real-device GPS operation, backup restoration, support contacts
+        and acceptance are not inferred from source code.
+      </div>
+      <h2>Contents</h2>
+      <ol>
+        <li>Executive summary, purpose and scope</li>
+        <li>Product behavior and user roles</li>
+        <li>Architecture and technology stack</li>
+        <li>Core workflows and real-time GPS</li>
+        <li>Data model and API overview</li>
+        <li>Security, privacy and reliability</li>
+        <li>Repository map and local operation</li>
+        <li>Deployment and configuration</li>
+        <li>Monitoring, support and recovery</li>
+        <li>Verification and performance evidence</li>
+        <li>Known limitations and decisions required</li>
+        <li>User and administrator operating guide</li>
+        <li>Handover and acceptance checklist</li>
+        <li>Interview preparation appendix</li>
+      </ol>
+    </section>
+
+    <section class="chapter">
+      <h2>1. Executive summary, purpose and scope</h2>
+      <p>
+        BTMS is a campus transport information and bus-tracking system for the
+        Knowledge Institute of Technology community. Students use the mobile
+        application to see their own bus assignment, route information and a bus
+        position when recent GPS data is available. Transport operators and
+        super administrators use authorized application functions to maintain
+        fleet, route, student, plan and assignment data.
+      </p>
+      <p>
+        The inspected implementation consists of an Expo/React Native client, an
+        Express API, MongoDB persistence through Mongoose, a Socket.IO real-time
+        channel, an external GPS-provider integration and a static
+        super-administrator browser console. The mobile app is built for
+        Android, iOS and web through Expo; a separate static operations console
+        lives in <code>docs/</code>.
+      </p>
+      <div class="callout">
+        <strong>Operational qualification.</strong> “Live” tracking depends on
+        an active GPS device/provider, valid and recent provider timestamps, an
+        available backend/database, working network connectivity and an
+        authenticated authorized client. A successful login or bus assignment
+        does not establish that GPS events are currently being delivered.
+      </div>
+      <h3>Problem addressed</h3>
+      <p>
+        Bus assignments, routes and location updates change during transport
+        operations. BTMS provides a shared source of current transport
+        information so students can view their assigned service and authorized
+        staff can manage the records that drive that view.
+      </p>
+      <h3>Objectives</h3>
+      <ul>
+        <li>
+          Authenticate users and apply role- and assignment-based access
+          controls.
+        </li>
+        <li>
+          Show a student's resolved bus assignment and route, with location
+          freshness made explicit.
+        </li>
+        <li>
+          Provide administrative workflows for fleet, routes, plans, students,
+          imports and service changes.
+        </li>
+        <li>
+          Deliver location and assignment updates to connected clients through
+          authenticated real-time events.
+        </li>
+        <li>
+          Keep the system maintainable through documented configuration,
+          operational procedures and test evidence.
+        </li>
+      </ul>
+      <h3>Scope boundary</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Included in the inspected implementation</th>
+            <th>Not established as included</th>
+          </tr>
+          <tr>
+            <td>
+              Student sign-in, session verification, assigned-bus lookup,
+              route/plan information, map and GPS-status display, notifications
+              and profile actions.
+            </td>
+            <td>
+              Automated dispatch, transport payments, attendance, payroll, fleet
+              maintenance and contractual service-level guarantees.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Primary-admin fleet viewing and bus tracking; super-admin browser
+              dashboard for operational configuration and management.
+            </td>
+            <td>
+              A production service deployment, institutional account ownership
+              transfer, or production backup/restore acceptance.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              Bus/route workbook imports, user imports, plan mappings, service
+              alterations, assignment propagation and audit records.
+            </td>
+            <td>
+              Proof of active GPS device operation, uninterrupted real-time
+              delivery, or unlimited user capacity.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="chapter">
+      <h2>2. Product behavior and user roles</h2>
+      <h3>Role model</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Role</th>
+            <th>Primary access</th>
+            <th>Boundary</th>
+          </tr>
+          <tr>
+            <td><strong>student</strong></td>
+            <td>
+              Mobile sign-in; own bus assignment, permitted route/location data,
+              notifications and profile.
+            </td>
+            <td>
+              Cannot enumerate the fleet or select another student's bus. The
+              API resolves the assignment from the authenticated account.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>primary_admin</strong></td>
+            <td>
+              Mobile fleet list, plan and route views, and selected-bus
+              tracking; selected operational reads and propagation-job
+              visibility.
+            </td>
+            <td>
+              Administrative access is enforced by backend role middleware.
+              Super-admin-only mutations remain unavailable.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>superadmin</strong></td>
+            <td>
+              Static web console for user, bus, plan-mapping, route, GPS-device,
+              import and service-change management.
+            </td>
+            <td>
+              Mobile sign-in explicitly rejects a superadmin account and directs
+              the user to the web dashboard.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Current user-facing areas</h3>
+      <ul>
+        <li>
+          <strong>Mobile:</strong> splash/session restoration, login, home map
+          and bus status, profile, notifications, plan details, plan mapping and
+          organize workflows.
+        </li>
+        <li>
+          <strong>Map:</strong> OpenStreetMap/Leaflet rendered in a WebView; the
+          home screen calculates distance to the configured KIOT reference
+          location. The map does not make old coordinates live merely because a
+          previous position existed.
+        </li>
+        <li>
+          <strong>Operations console:</strong> browser login, dashboard, fleet
+          and global-plan views, bus/service management, plan clusters, route
+          mapping, user search/filter/pagination, user roles/assignments,
+          workbook imports, temporary changes and rollback, and GPS-device
+          configuration.
+        </li>
+        <li>
+          <strong>Notifications:</strong> authenticated inbox, unread count,
+          read state and deletion controls; updates may also be delivered
+          through Socket.IO.
+        </li>
+      </ul>
+      <div class="warning">
+        <strong>UI/navigation clarification.</strong> The current mobile
+        <code>BottomNavigator</code> is a compatibility wrapper that renders
+        <code>HomeScreen</code>; it is not a functional bottom-tab bar. Describe
+        the current screens and entry points rather than promising tab
+        navigation.
+      </div>
+    </section>
+
+    <section class="chapter">
+      <h2>3. Architecture and technology stack</h2>
+      <h3>Logical architecture</h3>
+      <pre>
+Student / primary-admin mobile app (Expo / React Native)     Super-admin static browser console
+             | HTTPS REST + Bearer JWT                          | HTTPS REST + Bearer JWT
+             +----------------------------+---------------------+
+                                          v
+                           Node.js / Express application
+                  authentication • role checks • API controllers
+                  import validation • route/plan business services
+                              |                     |
+                         Mongoose / MongoDB      Socket.IO server
+                              |                     |
+              users, buses, routes, plans,      authorized rooms,
+              locations, imports, audits,      assignment/location/
+              outboxes and idempotency          notification events
+                              ^
+                              |
+                GPS sync worker (single owner)
+                              |
+                 External GPS Track provider API
+
+Optional clustered operation: Redis Socket.IO adapter + shared rate-limit state</pre
+      >
+      <h3>Request and event boundaries</h3>
+      <ol>
+        <li>
+          The app selects a local or production API origin under explicit
+          configuration policy; production app configuration fixes the origin to
+          <code>https://bts-kiot.onrender.com</code>.
+        </li>
+        <li>
+          REST requests carry a bearer JWT. Middleware verifies the token and
+          current account/role state before protected controllers run.
+        </li>
+        <li>
+          Socket.IO connections authenticate with the token and join only rooms
+          permitted by server-side assignment/role checks.
+        </li>
+        <li>
+          The GPS worker fetches provider data, resolves it to configured
+          bus/device records, persists accepted updates and publishes
+          room-targeted location events.
+        </li>
+        <li>
+          MongoDB holds durable business state. Redis is optional for a single
+          process, but required by the configured Redis mode for cross-instance
+          Socket.IO transport and shared API rate limiting.
+        </li>
+      </ol>
+      <h3>Verified stack snapshot</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Layer</th>
+            <th>Repository evidence</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td>Mobile and web client</td>
+            <td>
+              Expo SDK 58; React 19.3; React Native 0.88.1; React Native Web;
+              JavaScript
+            </td>
+            <td>Cross-platform user interface and application state.</td>
+          </tr>
+          <tr>
+            <td>Navigation and device features</td>
+            <td>
+              React Navigation 7; Expo SecureStore, Location, Document Picker,
+              File System, Sharing; WebView
+            </td>
+            <td>
+              Screen navigation, secure token storage, workbook selection and
+              map embedding.
+            </td>
+          </tr>
+          <tr>
+            <td>Backend</td>
+            <td>
+              Node.js application; Express 4.22.1; Mongoose 8.24.4; MongoDB Node
+              driver 6.21
+            </td>
+            <td>
+              REST API, domain operations, persistence and server lifecycle.
+            </td>
+          </tr>
+          <tr>
+            <td>Real-time</td>
+            <td>
+              Socket.IO server/client 4.8.x; optional
+              <code>@socket.io/redis-adapter</code> and Redis client
+            </td>
+            <td>Authenticated assignment, location and notification events.</td>
+          </tr>
+          <tr>
+            <td>Security and uploads</td>
+            <td>
+              JWT, bcryptjs, Helmet, CORS, express-rate-limit, Multer, XLSX
+            </td>
+            <td>
+              Authentication, request protection and spreadsheet processing.
+            </td>
+          </tr>
+          <tr>
+            <td>Mobile build</td>
+            <td>
+              Expo app metadata and EAS build profiles exist at the repository
+              root and under <code>frontend/</code>; the two app configurations
+              do not currently agree.
+            </td>
+            <td>
+              Confirm the canonical app/project identity and build working
+              directory before producing or submitting a release.
+            </td>
+          </tr>
+          <tr>
+            <td>Backend hosting origin</td>
+            <td>
+              Production origin configured in the app and dashboard:
+              <code>https://bts-kiot.onrender.com</code>
+            </td>
+            <td>
+              Source configuration only; live service ownership/health must be
+              independently confirmed.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small">
+        Versions above are the declared manifest versions inspected in the
+        repository; they do not prove the exact versions installed in a deployed
+        service. A Node.js engine version is not pinned in the inspected package
+        metadata.
+      </p>
+      <div class="warning">
+        <strong>Build identity discrepancy.</strong> The repository-root
+        <code>app.json</code> declares Android package
+        <code>com.rajvenkadam.bts</code>, while
+        <code>frontend/app.json</code> declares
+        <code>com.rajvenkadam.bustracking</code>. Their EAS project IDs also
+        differ, and root/frontend <code>eas.json</code> build profiles are not
+        identical. Confirm which directory/configuration is authoritative before
+        building, submitting or transferring the application.
+      </div>
+    </section>
+
+    <section class="chapter">
+      <h2>4. Core workflows and real-time GPS</h2>
+      <h3>Sign-in and session</h3>
+      <ol>
+        <li>
+          The client submits an email and password to
+          <code>POST /api/auth/login</code>.
+        </li>
+        <li>
+          The backend normalizes the email, applies a MongoDB-backed attempt
+          limiter, checks active/deleted account state and compares the
+          submitted password with the stored bcrypt hash.
+        </li>
+        <li>
+          A signed JWT is returned on successful authentication. Repository
+          documentation records a 24-hour token lifetime; account/role state is
+          also checked on protected requests.
+        </li>
+        <li>
+          On native mobile platforms, the token is stored using Expo
+          SecureStore. Web uses the explicitly allowed compatibility storage
+          path; cached user profile data is stored separately.
+        </li>
+        <li>
+          The app verifies the session during restoration and periodically
+          (five-minute interval after an initial randomized delay). A definitive
+          invalid/deactivated session is cleared; temporary network/server
+          failures do not themselves invalidate a cached session.
+        </li>
+        <li>
+          Superadmin login is intentionally not accepted in the mobile client;
+          superadmin operations use the static browser console.
+        </li>
+      </ol>
+      <h3>Student assignment and location</h3>
+      <ol>
+        <li>
+          After authentication, a student client requests
+          <code>GET /api/bus/my-assignment</code>. The backend resolves the
+          student's assigned bus and plan mapping from current persisted state.
+        </li>
+        <li>
+          The response includes an effective preview identity and available
+          route/assignment data; no arbitrary bus-number parameter is used to
+          override student ownership.
+        </li>
+        <li>
+          The client connects to Socket.IO using WebSocket transport, listens
+          for assignment/location events and reconciles event data with API
+          snapshots by version/timestamp.
+        </li>
+        <li>
+          The map displays valid coordinates only while the location is online
+          and within the configured freshness threshold. The default threshold
+          is three minutes; invalid, stale or unavailable data is not presented
+          as current.
+        </li>
+        <li>
+          When assignment changes, backend propagation and socket authorization
+          update the student's allowed bus state and prevent old-bus state from
+          being treated as the current assignment.
+        </li>
+      </ol>
+      <h3>GPS ingestion and publication</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Control</th>
+            <th>Implementation-grounded behavior</th>
+          </tr>
+          <tr>
+            <td>Provider</td>
+            <td>
+              Backend integration calls the GPS Track current-data API using
+              protected <code>GPS_TOKEN</code> and
+              <code>GPS_EMAIL</code> environment values. No credential value is
+              part of this document.
+            </td>
+          </tr>
+          <tr>
+            <td>Fetch cadence</td>
+            <td>
+              GPS worker synchronization interval is 35 seconds in source.
+            </td>
+          </tr>
+          <tr>
+            <td>Timeout</td>
+            <td>Provider request timeout defaults to 10 seconds.</td>
+          </tr>
+          <tr>
+            <td>Freshness</td>
+            <td>
+              <code>GPS_OFFLINE_THRESHOLD_MS</code> defaults to 180,000 ms (3
+              minutes); the client also respects the threshold supplied with
+              location state.
+            </td>
+          </tr>
+          <tr>
+            <td>Validation/order</td>
+            <td>
+              Coordinates are range-checked; provider timestamps and versions
+              prevent stale/duplicate updates from superseding newer state.
+              Unsupported/ambiguous provider records are not treated as valid
+              location.
+            </td>
+          </tr>
+          <tr>
+            <td>Ownership</td>
+            <td>
+              MongoDB-backed GPS worker ownership leases fence a single active
+              worker when more than one backend instance is present.
+            </td>
+          </tr>
+          <tr>
+            <td>Events</td>
+            <td>
+              Location publisher emits <code>locationUpdate</code>; assignment
+              changes are sent through assignment-update events. Socket room
+              names and payload shape are implementation details, not a
+              separately versioned public API contract.
+            </td>
+          </tr>
+          <tr>
+            <td>Map</td>
+            <td>
+              Leaflet/OpenStreetMap map inside a WebView. Configured KIOT
+              reference point is 11.554528, 78.019759 for distance display.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Administrative changes and imports</h3>
+      <p>
+        Bus, user and plan-mapping mutations use backend role checks.
+        Version/revision checks, idempotency keys, audit records and
+        transaction/outbox processing are used where implemented to reduce
+        duplicate/stale changes and propagate assignment updates. User imports
+        and bus-route workbook imports create durable operation/row results so
+        an administrator can review processing status.
+      </p>
+      <p>
+        Supported user imports are
+        <code>POST /api/superadmin/import-users</code> (JSON rows) and
+        <code>POST /api/superadmin/import-users-excel</code> (workbook).
+        Supported bus-route workbook import is
+        <code>POST /api/bus/import-routes</code>. Retired legacy import/metadata
+        endpoints return HTTP 410; use the supported endpoints rather than
+        undocumented paths.
+      </p>
+    </section>
+
+    <section class="chapter">
+      <h2>5. Data model and API overview</h2>
+      <h3>Principal MongoDB model groups</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Domain</th>
+            <th>Models / records</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td>Identity</td>
+            <td><code>User</code>, <code>LoginAttemptBucket</code></td>
+            <td>
+              Account identity, role, bus assignment, status/revisions and
+              login-attempt state.
+            </td>
+          </tr>
+          <tr>
+            <td>Fleet and tracking</td>
+            <td>
+              <code>Bus</code>, <code>BusRoute</code>,
+              <code>BusLiveLocation</code>, <code>GpsDevice</code>,
+              <code>GpsWorkerOwnership</code>, <code>BusChange</code>
+            </td>
+            <td>
+              Fleet identifiers, ordered route stops, latest location, device
+              registry, worker lease and temporary/permanent bus changes.
+            </td>
+          </tr>
+          <tr>
+            <td>Plans and stops</td>
+            <td>
+              <code>PlanMapping</code>, <code>PlanMappingRevision</code>,
+              <code>PlanMappingAudit</code>, <code>StopMaster</code>,
+              <code>AppSetting</code>
+            </td>
+            <td>
+              Plan clusters, route/bus mappings, revision and audit history,
+              canonical stops/coordinates and global settings.
+            </td>
+          </tr>
+          <tr>
+            <td>Imports and administration</td>
+            <td>
+              <code>ExcelUpload</code>, <code>ImportOperation</code>,
+              <code>ImportRow</code>, <code>AdministrativeChangeAudit</code>
+            </td>
+            <td>
+              Upload tracking, idempotent import operations, row outcomes and
+              administrative audit trail.
+            </td>
+          </tr>
+          <tr>
+            <td>Reliable propagation</td>
+            <td>
+              <code>AssignmentPropagationOutbox</code>,
+              <code>AssignmentPropagationReplay</code>,
+              <code>MutationIdempotency</code>
+            </td>
+            <td>
+              Durable assignment/event propagation and replay, and
+              duplicate-mutation protection.
+            </td>
+          </tr>
+          <tr>
+            <td>User notifications</td>
+            <td><code>Notification</code></td>
+            <td>Per-user notification inbox/read state.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        These are conceptual model groupings, not a full database schema.
+        Field-level schema, indexes, data retention and migration compatibility
+        should be reviewed from the Mongoose models and approved database
+        deployment before modifying production.
+      </p>
+      <h3>Principal REST API surface</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Method / route</th>
+            <th>Purpose</th>
+            <th>Access (server enforced)</th>
+          </tr>
+          <tr>
+            <td><code>POST /api/auth/login</code></td>
+            <td>Authenticate and issue session token.</td>
+            <td>Public; login limiter applies.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>GET/POST /api/auth/verify</code>,
+              <code>GET /api/auth/profile</code>,
+              <code>POST /api/auth/logout</code>,
+              <code>DELETE /api/auth/account</code>
+            </td>
+            <td>
+              Verify token, read profile, end session, or delete own account.
+            </td>
+            <td>
+              Verify is public-token validation; remaining routes require
+              authentication.
+            </td>
+          </tr>
+          <tr>
+            <td><code>GET /api/bus/my-assignment</code></td>
+            <td>Resolve the authenticated student's assignment.</td>
+            <td>Authenticated; student assignment is derived server-side.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>GET /api/bus/get-all-buses</code>,
+              <code>GET /api/bus/plan-buses/:plan</code>,
+              <code>GET /api/bus/track-by-preview/:previewNumber</code>
+            </td>
+            <td>Fleet, plan and selected-bus views.</td>
+            <td>Primary admin/superadmin.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>GET /api/bus/routes/:busNo</code>,
+              <code>GET /api/bus/location/:busNo</code>,
+              <code>GET /api/bus/global-plan</code>
+            </td>
+            <td>Route/location and current-plan reads.</td>
+            <td>
+              Authenticated and assignment/role constrained as applicable.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>GET/POST /api/bus/plan-mappings</code>,
+              <code>PUT /api/bus/plan-mappings/:clusterId/routes</code>,
+              <code>GET /api/bus/plan-mapping-audit</code>
+            </td>
+            <td>
+              Read/update plan clusters, route mappings and audit history.
+            </td>
+            <td>Superadmin.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>POST /api/superadmin/import-users</code>,
+              <code>POST /api/superadmin/import-users-excel</code>,
+              <code>GET /api/superadmin/imports/:uploadId</code>
+            </td>
+            <td>User import and durable operation status.</td>
+            <td>Superadmin.</td>
+          </tr>
+          <tr>
+            <td><code>POST /api/bus/import-routes</code></td>
+            <td>Import bus route workbook.</td>
+            <td>Superadmin.</td>
+          </tr>
+          <tr>
+            <td><code>/api/notifications/*</code></td>
+            <td>
+              List, count, mark read and delete the authenticated user's
+              notifications.
+            </td>
+            <td>Authenticated; user-scoped.</td>
+          </tr>
+          <tr>
+            <td><code>/api/superadmin/gps-devices</code></td>
+            <td>List/update GPS device configuration.</td>
+            <td>Superadmin.</td>
+          </tr>
+          <tr>
+            <td><code>GET /health</code>, <code>GET /ready</code></td>
+            <td>Process health and dependency readiness.</td>
+            <td>
+              Operational endpoints; readiness reports backend dependency state.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small">
+        The backend exposes additional bus CRUD/change, user administration,
+        import-management, assignment-propagation and stop-master routes.
+        Consult the current route/controller code before integrating a new
+        client; this summary is intentionally not a complete OpenAPI contract.
+      </p>
+      <h3>Retired API behavior</h3>
+      <p>
+        Retired write paths include
+        <code>POST /api/stops/coordinates/import</code> (HTTP 410,
+        <code>STOP_COORDINATE_IMPORT_RETIRED</code>), legacy
+        <code>POST /api/superadmin/upload-excel-users</code> and
+        <code>POST /api/bus/upload-bus-routes</code> (HTTP 410), and
+        metadata-only <code>PUT /api/excel-management/:id</code> (HTTP 410). Use
+        the supported import workflows described above. Do not rely on old draft
+        API examples without checking the current route implementation.
+      </p>
+    </section>
+
+    <section class="chapter">
+      <h2>6. Security, privacy and reliability</h2>
+      <h3>Implemented safeguards</h3>
+      <ul>
+        <li>
+          <strong>Authentication:</strong> bcrypt password hashing; signed
+          bearer JWTs; production startup requires <code>JWT_SECRET</code> and
+          <code>MONGODB_URI</code>. The documented JWT lifetime is 24 hours.
+        </li>
+        <li>
+          <strong>Authorization:</strong> account state and role are checked by
+          backend middleware (with a short-lived 30-second user-state cache);
+          controllers enforce role-specific access; student assignment/location
+          access is restricted to their resolved assignment; Socket.IO
+          connections are authenticated and room membership is
+          server-controlled.
+        </li>
+        <li>
+          <strong>Abuse controls:</strong> MongoDB-backed login attempt
+          limiting; general API limiter defaults to 300 requests per 15-minute
+          window/key. Redis mode shares API rate-limit state across backend
+          instances.
+        </li>
+        <li>
+          <strong>Transport and response handling:</strong> Helmet, configured
+          CORS allow-list, compression, JSON/form body limits, request IDs,
+          disabled API caching and normalized error responses.
+        </li>
+        <li>
+          <strong>Mutation integrity:</strong> expected revisions and
+          idempotency keys on supported mutations, audit records, transactions
+          and durable outbox/replay where the workflow requires it.
+        </li>
+        <li>
+          <strong>GPS integrity:</strong> coordinate range checks, freshness and
+          ordering checks, duplicate/out-of-order suppression, single-worker
+          ownership and stale/offline UI state.
+        </li>
+        <li>
+          <strong>Session storage:</strong> SecureStore on native mobile;
+          session storage for the static browser console; secrets are expected
+          only in protected environment/hosting configuration.
+        </li>
+      </ul>
+      <h3>Privacy classification and handling</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Information</th>
+            <th>Classification</th>
+            <th>Handling principle</th>
+          </tr>
+          <tr>
+            <td>Student/staff name, email, role and account status</td>
+            <td>Personal information</td>
+            <td>
+              Limit to authorized account/transport administration; do not
+              attach live production exports to public documentation.
+            </td>
+          </tr>
+          <tr>
+            <td>Bus assignment and route</td>
+            <td>Personal + operational</td>
+            <td>
+              Return only the authenticated user's assignment or role-authorized
+              fleet data.
+            </td>
+          </tr>
+          <tr>
+            <td>Bus GPS coordinates and timestamp</td>
+            <td>Operational location information</td>
+            <td>
+              Show only to authorized users; apply freshness checks; define
+              retention/usage with the institution.
+            </td>
+          </tr>
+          <tr>
+            <td>Password hash, JWT, GPS/API credentials, MongoDB/Redis URIs</td>
+            <td>Secrets/security-sensitive</td>
+            <td>
+              Never include in this document, source commits, screenshots, logs
+              or support tickets; rotate via the approved secret process if
+              exposed.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <strong>Policy owner action required.</strong> The repository does not
+        establish an institution-approved privacy notice, location retention
+        period, data subject request process, backup-retention policy or
+        support/SLA commitment. The college/system owner must define and approve
+        these.
+      </div>
+      <p>
+        The controls above describe the inspected implementation; they are not
+        an independent penetration test, legal/privacy review or certification.
+        Routine logs should be reviewed to ensure that passwords, tokens, full
+        student records and provider credentials are not exposed.
+      </p>
+    </section>
+
+    <section class="chapter">
+      <h2>7. Repository map and local operation</h2>
+      <h3>Maintained project areas</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Path</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>frontend/</code></td>
+            <td>
+              Expo app; screen components, API clients, auth/session policy,
+              GPS/socket state handling and tests.
+            </td>
+          </tr>
+          <tr>
+            <td><code>backend/</code></td>
+            <td>
+              Express API; routes, controllers, models, middleware, GPS and
+              assignment services, workers, tests, migrations and load-test
+              scripts.
+            </td>
+          </tr>
+          <tr>
+            <td><code>docs/</code></td>
+            <td>
+              Maintained static super-admin web dashboard and its
+              CSS/configuration/tests; can be served as static files.
+            </td>
+          </tr>
+          <tr>
+            <td><code>btms_web.html</code></td>
+            <td>Static product/landing page.</td>
+          </tr>
+          <tr>
+            <td><code>Bus Routes/</code></td>
+            <td>
+              Route workbook source files; verify ownership, correctness and
+              privacy before using/importing.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>backend/docs/</code>, <code>docs/release/</code>,
+              <code>docs/SCALABILITY/</code>
+            </td>
+            <td>
+              Operational, release, migration/index and scaling notes; treat
+              environment-specific steps as requiring approval.
+            </td>
+          </tr>
+          <tr>
+            <td><code>admin-dashboard/</code></td>
+            <td>
+              No maintained implementation files were found in this directory;
+              the current web console source is under <code>docs/</code>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Development prerequisites and startup</h3>
+      <p>
+        Use a supported Node.js/npm installation, install package dependencies
+        in each app directory, and use an authorized local MongoDB or test
+        database. Some transaction-dependent workflows require a
+        replica-set/sharded MongoDB environment; a standalone local server is
+        not equivalent to the integration environment.
+      </p>
+      <pre>
+cd backend
+npm install
+# Configure backend/.env with local/test values only
+npm start
+
+# In a second terminal
+cd frontend
+npm install
+npm start</pre
+      >
+      <p>
+        Backend default port is 5000. The API exposes
+        <code>http://127.0.0.1:5000/health</code> and <code>/ready</code>. Expo
+        local backend resolution uses <code>http://10.0.2.2:5000</code> on
+        Android emulator and <code>http://127.0.0.1:5000</code> for local iOS
+        simulator/web; a physical device can use an approved private-LAN origin
+        on port 5000.
+      </p>
+      <p>
+        Additional client commands are <code>npm run android</code>,
+        <code>npm run ios</code> and <code>npm run web</code> from
+        <code>frontend/</code>. EAS has development, preview and production
+        build profiles in the repository.
+      </p>
+      <h3>Test commands</h3>
+      <pre>
+cd backend
+npm test
+
+cd frontend
+npm test</pre
+      >
+      <p>
+        Run integration tests, database migrations, setup scripts and load tests
+        only against their explicitly intended local/staging target after
+        reviewing side effects. Do not point a test harness at production
+        without written authorization.
+      </p>
+    </section>
+
+    <section class="chapter">
+      <h2>8. Deployment and configuration</h2>
+      <h3>Environment selection and endpoints</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Environment</th>
+            <th>Configuration evidence</th>
+            <th>Operational rule</th>
+          </tr>
+          <tr>
+            <td>Local</td>
+            <td>
+              Mobile resolver defaults to emulator/loopback; physical-device use
+              permits only loopback/private LAN IPv4 on port 5000.
+            </td>
+            <td>Use a non-production database and local-only credentials.</td>
+          </tr>
+          <tr>
+            <td>Production app configuration</td>
+            <td>
+              Mobile and dashboard source default to
+              <code>https://bts-kiot.onrender.com</code>.
+            </td>
+            <td>
+              This is a configured origin, not proof of present ownership,
+              service health or release version.
+            </td>
+          </tr>
+          <tr>
+            <td>Capacity-test target</td>
+            <td>
+              Saved combined load reports identify
+              <code>bts-kiot-1.onrender.com</code>.
+            </td>
+            <td>
+              This differs from the app's configured origin; classify it as
+              test/staging or production only after the system owner confirms
+              it.
+            </td>
+          </tr>
+          <tr>
+            <td>Remote-test mode</td>
+            <td>
+              Mobile requires <code>EXPO_PUBLIC_BTMS_ENV=remote-test</code> and
+              <code>EXPO_PUBLIC_ALLOW_REMOTE_TESTS=YES</code>; dashboard
+              similarly requires an explicit opt-in.
+            </td>
+            <td>
+              Keep it distinct from production builds; never use it without an
+              approved isolated test identity/data set.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Backend configuration inventory</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Variable name</th>
+            <th>Purpose / notes</th>
+            <th>Sensitive?</th>
+          </tr>
+          <tr>
+            <td><code>NODE_ENV</code>, <code>PORT</code>, <code>HOST</code></td>
+            <td>
+              Runtime mode and listener. Production mode validates mandatory
+              secrets.
+            </td>
+            <td>No, but environment selection is safety-critical.</td>
+          </tr>
+          <tr>
+            <td><code>MONGODB_URI</code>, <code>DB_NAME</code></td>
+            <td>
+              MongoDB connection and database selection; DB name defaults to
+              <code>bts_db</code> in documented configuration.
+            </td>
+            <td>URI is secret.</td>
+          </tr>
+          <tr>
+            <td><code>JWT_SECRET</code></td>
+            <td>
+              JWT signing/verification and related protected keying; configure a
+              strong random value (32+ characters recommended in repository
+              guidance).
+            </td>
+            <td>Secret.</td>
+          </tr>
+          <tr>
+            <td><code>SOCKET_IO_MODE</code></td>
+            <td>
+              <code>single-instance</code> or <code>redis</code>. Must be
+              explicit for production startup.
+            </td>
+            <td>Configuration.</td>
+          </tr>
+          <tr>
+            <td><code>SOCKET_IO_REDIS_URL</code> or <code>REDIS_URL</code></td>
+            <td>Redis publisher/subscriber URL required in Redis mode.</td>
+            <td>Secret.</td>
+          </tr>
+          <tr>
+            <td><code>LOGIN_LIMITER_HASH_SECRET</code></td>
+            <td>
+              Separate shared hash key for login/shared rate-limit identity
+              handling; fallback behavior is documented in backend
+              configuration.
+            </td>
+            <td>Secret.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>LOGIN_ATTEMPT_WINDOW_MS</code>,
+              <code>LOGIN_MAX_ACCOUNT_FAILURES</code>,
+              <code>LOGIN_PENDING_RESERVATION_TTL_MS</code>
+            </td>
+            <td>
+              Login-attempt policy; repository defaults document a 15-minute
+              window and 10 failed/pending account attempts.
+            </td>
+            <td>Policy values.</td>
+          </tr>
+          <tr>
+            <td><code>GPS_TOKEN</code>, <code>GPS_EMAIL</code></td>
+            <td>Credentials used by the GPS provider adapter.</td>
+            <td>Secret.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>GPS_OFFLINE_THRESHOLD_MS</code>,
+              <code>GPS_PROVIDER_TIMEOUT_MS</code>,
+              <code>GPS_DEVICE_REGISTRY_MODE</code>
+            </td>
+            <td>
+              Location freshness, provider timeout and device-registry behavior;
+              defaults include 180,000 ms, 10,000 ms and <code>legacy</code>.
+            </td>
+            <td>Configuration.</td>
+          </tr>
+          <tr>
+            <td><code>CORS_ORIGIN</code>, <code>TRUSTED_PROXY_CIDRS</code></td>
+            <td>
+              Additional allowed origins and trusted reverse-proxy ranges.
+            </td>
+            <td>Configuration; must be reviewed.</td>
+          </tr>
+          <tr>
+            <td>
+              <code>EMAIL_USER</code>, <code>EMAIL_PASS</code>,
+              <code>BTMS_ATLAS_AUDIT_SECRET</code>
+            </td>
+            <td>Optional email and protected audit functionality.</td>
+            <td>Secrets.</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Mobile and dashboard configuration</h3>
+      <ul>
+        <li>
+          <code>EXPO_PUBLIC_BTMS_ENV</code>: <code>local</code>,
+          <code>production</code> or explicitly opted-in
+          <code>remote-test</code>.
+        </li>
+        <li>
+          <code>EXPO_PUBLIC_API_BASE_URL</code>: local/private origin or the
+          configured production origin, subject to environment checks.
+        </li>
+        <li>
+          <code>EXPO_PUBLIC_ALLOW_REMOTE_TESTS</code>: exact opt-in value
+          <code>YES</code> for remote-test mode.
+        </li>
+        <li>
+          Static web dashboard settings are defined in
+          <code>docs/config.js</code>; local mode requires loopback/private-LAN
+          access, and production mode uses the configured backend origin.
+        </li>
+      </ul>
+      <div class="warning">
+        <strong>Credential hygiene.</strong> This document intentionally lists
+        variable names only. Put secrets in protected deployment settings or an
+        approved secret manager. Never include a real URI, token, password,
+        private key or student export in a Word handover copy.
+      </div>
+      <h3>Release outline</h3>
+      <ol>
+        <li>
+          Confirm approved source revision, target environment, database
+          identity and rollback owner.
+        </li>
+        <li>
+          Review dependency and configuration changes; run backend/frontend
+          tests and release-specific checks.
+        </li>
+        <li>
+          Set protected variables and confirm production Socket.IO mode and
+          Redis readiness if using multiple instances.
+        </li>
+        <li>
+          Deploy first to the designated test/staging target; verify
+          <code>/health</code>, <code>/ready</code>, login, student assignment,
+          admin-only routes, socket authorization and location freshness.
+        </li>
+        <li>
+          Obtain institutional approval, deploy the same reviewed revision
+          through the designated production process, then repeat smoke checks.
+        </li>
+        <li>
+          Record revision, date, operator, test evidence, deployment result and
+          rollback reference. No production deployment is asserted by this
+          document.
+        </li>
+      </ol>
+    </section>
+
+    <section class="chapter">
+      <h2>9. Monitoring, support and recovery</h2>
+      <h3>Health and readiness</h3>
+      <ul>
+        <li>
+          <code>GET /health</code> confirms the HTTP process responds; it is not
+          a complete dependency check.
+        </li>
+        <li>
+          <code>GET /ready</code> reports readiness derived from MongoDB state,
+          GPS worker/publisher status and Socket.IO/Redis state. Use it when
+          deciding whether to route traffic.
+        </li>
+        <li>
+          HTTP access logs include a request ID, method, status and duration.
+          Use the response <code>X-Request-Id</code> when correlating a client
+          report with server logs; do not send secrets or full student data.
+        </li>
+      </ul>
+      <h3>First-response guide</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Symptom</th>
+            <th>Check first</th>
+            <th>Safe response</th>
+          </tr>
+          <tr>
+            <td>Login unavailable or slow</td>
+            <td>
+              Backend health/readiness, MongoDB connection/transaction
+              capability, login limiter response and provider/platform logs.
+            </td>
+            <td>
+              Record time, status and request ID; do not disable rate limits or
+              share passwords.
+            </td>
+          </tr>
+          <tr>
+            <td>Student has no bus</td>
+            <td>
+              Account active/role, current bus assignment, plan mapping and API
+              response.
+            </td>
+            <td>
+              Ask transport administration to verify source records; do not
+              assign another user's identity.
+            </td>
+          </tr>
+          <tr>
+            <td>Map shows no current location</td>
+            <td>
+              GPS worker status, device ownership/configuration, provider
+              credential configuration, last provider timestamp and readiness.
+            </td>
+            <td>
+              Show unavailable/stale state; do not describe an old point as
+              current.
+            </td>
+          </tr>
+          <tr>
+            <td>Real-time events stop</td>
+            <td>
+              Socket authentication, client reconnect logs, room authorization
+              and Redis status for clustered deployment.
+            </td>
+            <td>
+              Check API snapshot and socket status; avoid changing room
+              permissions as a workaround.
+            </td>
+          </tr>
+          <tr>
+            <td>Import incomplete/conflicted</td>
+            <td>
+              Import operation and row-level status, validation errors and
+              revision/idempotency conflict.
+            </td>
+            <td>
+              Review persisted results before retrying; reuse supported
+              idempotent workflow, never re-upload blindly.
+            </td>
+          </tr>
+          <tr>
+            <td>Service change/assignment not propagated</td>
+            <td>
+              Mutation revision, audit entry, assignment-propagation
+              outbox/replay status.
+            </td>
+            <td>
+              Use the supported admin replay process only after checking job
+              state and owner authorization.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Database, backups and recovery</h3>
+      <p>
+        The application has migration/setup scripts and documents production
+        recovery controls, but the inspected repository does not prove which
+        provider backup plan is enabled or that a restore has been tested. The
+        institution/system owner must record backup owner, frequency, retention,
+        access control, RPO/RTO and restore-test result. Confirm the exact
+        production database identity from protected configuration before any
+        migration or recovery action. Do not run staging/provisioning scripts
+        against production without explicit review and approval.
+      </p>
+      <h3>Operational ownership to assign</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Responsibility</th>
+            <th>Proposed accountable party</th>
+            <th>Status</th>
+          </tr>
+          <tr>
+            <td>Student, bus, route and assignment correctness</td>
+            <td>College transport administration</td>
+            <td>Institutional owner to confirm.</td>
+          </tr>
+          <tr>
+            <td>Production source, hosting, billing and deploy access</td>
+            <td>Institution-designated system owner</td>
+            <td>Not evidenced in repository.</td>
+          </tr>
+          <tr>
+            <td>Database backup, restore and incident response</td>
+            <td>Institution/database owner</td>
+            <td>Plan and restore test to confirm.</td>
+          </tr>
+          <tr>
+            <td>GPS device, SIM/network and provider account</td>
+            <td>College / GPS provider</td>
+            <td>Active device and ownership to confirm.</td>
+          </tr>
+          <tr>
+            <td>Application maintenance and release approvals</td>
+            <td>Developer/maintainer + institution approver</td>
+            <td>Named support channel and hours to confirm.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="chapter">
+      <h2>10. Verification and performance evidence</h2>
+      <h3>Automated test run</h3>
+      <p>
+        On 02 December 2026, the repository test scripts were run from their
+        respective package directories in the inspected working tree.
+      </p>
+      <table>
+        <tbody>
+          <tr>
+            <th>Suite</th>
+            <th>Observed result</th>
+            <th>Evidence boundary</th>
+          </tr>
+          <tr>
+            <td>Backend: <code>cd backend; npm test</code></td>
+            <td>
+              552 tests; 551 passed, 0 failed, 1 skipped; command exited 0
+              (about 56 seconds).
+            </td>
+            <td>
+              Automated unit/component tests; the skipped case is
+              environment-gated. Not a production or end-to-end deployment test.
+            </td>
+          </tr>
+          <tr>
+            <td>Frontend: <code>cd frontend; npm test</code></td>
+            <td>74 passed; 0 failed; 0 skipped.</td>
+            <td>
+              Automated policy/state/client tests; not proof of device-specific
+              UI acceptance.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Saved combined capacity tests</h3>
+      <p>
+        Saved reports in <code>backend/load-tests/reports/</code> include
+        staged/remote-target scenarios. The strongest completed step profile
+        inspected was 150 scheduled unique student accounts against
+        <code>bts-kiot-1.onrender.com</code>, with a 120-second hold after
+        assignment confirmation. The report marked the profile as passed: 150
+        final logins, 300 read-only HTTP requests with no recorded failures, and
+        158 socket connections/assignment confirmations. It recorded
+        <strong>zero actual GPS publisher events</strong>. This is a short
+        test-profile result only—not proof of live GPS, an endurance run, or a
+        production capacity guarantee.
+      </p>
+      <table>
+        <tbody>
+          <tr>
+            <th>Profile / evidence</th>
+            <th>Observed outcome</th>
+            <th>Interpretation</th>
+          </tr>
+          <tr>
+            <td>
+              150-student step, 2-minute hold<br /><span class="small"
+                >Report:
+                <code
+                  >combined-capacity-step-150-2-minutes-2026-11-30T04-09-04-335Z.json</code
+                ></span
+              >
+            </td>
+            <td>
+              Passed by the script's profile checks; 150/150 final student
+              logins; 300 HTTP requests, 0 failures; 158 socket connections and
+              assignment confirmations; 0 GPS publisher events.
+            </td>
+            <td>
+              Successful short auth/read/assignment/socket profile for that
+              reported target/date; GPS delivery was not demonstrated.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              20-student smoke, 2-minute hold<br /><span class="small"
+                >Report:
+                <code
+                  >combined-capacity-smoke-20-2-minutes-2026-11-30T03-29-21-576Z.json</code
+                ></span
+              >
+            </td>
+            <td>
+              Passed; 20/20 logins; 40 HTTP requests, 0 failures; 21 socket
+              connections/assignment confirmations; 0 GPS events.
+            </td>
+            <td>Smoke-test evidence only; not a long-duration workload.</td>
+          </tr>
+          <tr>
+            <td>
+              150-student planned 60-minute profile<br /><span class="small"
+                >Report:
+                <code
+                  >combined-capacity-default-150-60-minutes-2026-11-30T05-11-30-936Z.json</code
+                ></span
+              >
+            </td>
+            <td>
+              Failed/incomplete. Hold lasted 3,389,038 ms (about 56.5 minutes)
+              before a read-only assignment request failed with a network error;
+              the requested 60-minute hold was not completed. 150 final logins,
+              8,410 read-only HTTP requests, 1 reported failed request; 158
+              socket assignment confirmations; 0 GPS publisher events.
+            </td>
+            <td>
+              Do not report as a passed 60-minute endurance test. Investigate
+              the recorded network error and repeat in a controlled environment.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="warning">
+        <strong>Endpoint identity must be reconciled.</strong> Application build
+        configuration points to <code>bts-kiot.onrender.com</code>, while saved
+        capacity reports point to <code>bts-kiot-1.onrender.com</code>. Confirm
+        whether the latter is an isolated test/staging service before future
+        testing, deployment or any claim about production.
+      </div>
+      <h3>What has not been demonstrated by this evidence</h3>
+      <ul>
+        <li>
+          Continuous real GPS provider events during the 20- or 150-student
+          passing runs; both saved reports show zero GPS publisher events.
+        </li>
+        <li>
+          A successfully completed 60-minute 150-student endurance profile.
+        </li>
+        <li>
+          Independent production deployment verification, real-device/college
+          pilot acceptance or backup restore.
+        </li>
+        <li>
+          An unconditional maximum user capacity, SLA, or proof that results
+          reproduce on another hosting plan/database state.
+        </li>
+      </ul>
+      <p>
+        Retain the JSON/CSV/Markdown reports with the code revision,
+        environment, test date, workload, run outcome and caveats when preparing
+        a formal performance report. Automated tests and performance
+        observations are different evidence classes.
+      </p>
+    </section>
+
+    <section class="chapter">
+      <h2>11. Known limitations and decisions required</h2>
+      <table>
+        <tbody>
+          <tr>
+            <th>Item</th>
+            <th>Current evidence-based position</th>
+            <th>Action before institutional handover/production use</th>
+          </tr>
+          <tr>
+            <td>Production endpoint identity</td>
+            <td>
+              App config uses <code>bts-kiot.onrender.com</code>; performance
+              evidence uses <code>bts-kiot-1.onrender.com</code>.
+            </td>
+            <td>
+              System owner confirms environment labels, service ownership and
+              target separation.
+            </td>
+          </tr>
+          <tr>
+            <td>Expo/EAS app identity</td>
+            <td>
+              Root and <code>frontend/</code> manifests declare different
+              Android package IDs and EAS project IDs; their EAS build profiles
+              also differ.
+            </td>
+            <td>
+              Developer/system owner selects one canonical app config and
+              verifies the EAS project before release or account transfer.
+            </td>
+          </tr>
+          <tr>
+            <td>GPS operation</td>
+            <td>
+              Worker/provider integration and freshness checks exist; passing
+              load reports observed zero GPS events.
+            </td>
+            <td>
+              Confirm GPS device is active, credentials are valid, location
+              timestamps are current, and authorized clients receive actual
+              publisher events.
+            </td>
+          </tr>
+          <tr>
+            <td>60-minute endurance</td>
+            <td>
+              Latest inspected 150-user profile ended before planned hold
+              completion due to a network error.
+            </td>
+            <td>
+              Investigate/re-run with an approved staging profile; preserve raw
+              reports and monitor service/database resources.
+            </td>
+          </tr>
+          <tr>
+            <td>Database ownership and backups</td>
+            <td>
+              Application requires MongoDB; repository scripts/docs exist, but
+              provider configuration and tested restore are not established.
+            </td>
+            <td>
+              Name account owner, define retention/RPO/RTO, verify
+              transaction-capable topology and perform an approved restore
+              drill.
+            </td>
+          </tr>
+          <tr>
+            <td>Redis and horizontal scale</td>
+            <td>
+              Single-instance and Redis modes exist. Multi-instance mode
+              requires shared Redis transport/rate limiting and controlled
+              worker ownership.
+            </td>
+            <td>
+              Do not add backend instances until Redis, GPS ownership, reverse
+              proxy and cross-instance event behavior are configured and tested.
+            </td>
+          </tr>
+          <tr>
+            <td>Privacy/retention/support</td>
+            <td>
+              Source code does not define institutional retention, service
+              hours, SLA or named escalation contacts.
+            </td>
+            <td>Institution approves policies, owners and support channel.</td>
+          </tr>
+          <tr>
+            <td>Release identifier</td>
+            <td>
+              No deployment tag/commit identifier is established in the supplied
+              handover inputs.
+            </td>
+            <td>
+              Record exact approved commit/build and tie it to the final
+              acceptance form.
+            </td>
+          </tr>
+          <tr>
+            <td>Contribution attribution</td>
+            <td>
+              Repository evidence describes implementation, not which individual
+              authored each feature.
+            </td>
+            <td>
+              Developer should describe only work they personally performed in
+              academic assessment and interviews.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Out-of-scope/future improvements (approval required)</h3>
+      <ul>
+        <li>
+          Dashboard/alerts for service health, GPS freshness, failed outbox work
+          and import results.
+        </li>
+        <li>
+          Formal end-to-end test coverage on institution-approved Android
+          devices and a controlled student/admin pilot.
+        </li>
+        <li>
+          Measured performance tuning and repeatable long-duration testing with
+          resource telemetry.
+        </li>
+        <li>
+          Institution-approved retention, deletion, backup and disaster-recovery
+          procedures.
+        </li>
+        <li>
+          Horizontal scale only after shared Socket.IO state, shared rate
+          limiting and worker coordination have been verified.
+        </li>
+      </ul>
+    </section>
+
+    <section class="chapter">
+      <h2>12. User and administrator operating guide</h2>
+      <h3>Student quick guide</h3>
+      <ol>
+        <li>
+          Install/open the institution-approved BTMS app and sign in with
+          college-issued credentials.
+        </li>
+        <li>
+          Check your displayed name and assigned bus/route. Report a mismatch to
+          transport administration.
+        </li>
+        <li>
+          Review the map and GPS availability/freshness indicator. Treat
+          “offline,” “stale” or unavailable location as no confirmed current
+          position.
+        </li>
+        <li>
+          Use Profile and Notifications for account details and system messages.
+          Never share credentials or screenshots containing another student's
+          details.
+        </li>
+        <li>
+          If sign-in/network fails, check connectivity and report the time,
+          device OS, app version and visible error—never send a password or
+          token.
+        </li>
+      </ol>
+      <h3>Administrator quick guide</h3>
+      <ol>
+        <li>
+          Use an individually assigned authorized account; superadmin management
+          is through the web dashboard.
+        </li>
+        <li>
+          Before a change, confirm the correct environment, bus/student identity
+          and source spreadsheet. Do not import an unreviewed workbook.
+        </li>
+        <li>
+          Use the supported user or bus-route import feature. Review persisted
+          operation and row-level results; correct validation/conflict issues
+          before further changes.
+        </li>
+        <li>
+          For plan/bus/route changes, review the active plan and expected
+          revision; verify the student-facing assignment after propagation.
+        </li>
+        <li>
+          For altered/temporary bus operations, record the reason and use the
+          supported restore/rollback action when the temporary change ends.
+        </li>
+        <li>
+          Report location issues with bus/preview identity and time; do not
+          manually invent coordinates or declare the feed live without a current
+          provider event.
+        </li>
+      </ol>
+      <h3>Workbook and data safety</h3>
+      <ul>
+        <li>
+          Preserve the approved workbook headers/format and validate bus
+          numbers, stop ordering, identifiers and duplicate records.
+        </li>
+        <li>
+          Upload only to the intended environment; never use student exports in
+          public tickets or screenshots.
+        </li>
+        <li>
+          Review import results before retry. Import idempotency reduces
+          duplicate processing but does not replace checking the operation and
+          row-level status.
+        </li>
+        <li>
+          Store and dispose of source spreadsheets according to the policy
+          approved by KIOT.
+        </li>
+      </ul>
+    </section>
+
+    <section class="chapter">
+      <h2>13. Handover and acceptance checklist</h2>
+      <table>
+        <tbody>
+          <tr>
+            <th>Item</th>
+            <th>Status at documentation time</th>
+            <th>Owner/action</th>
+          </tr>
+          <tr>
+            <td>Source code architecture and key flows documented</td>
+            <td>Completed in this document from inspected repository.</td>
+            <td>Reviewer validates against the exact release revision.</td>
+          </tr>
+          <tr>
+            <td>Production API/database ownership and access transfer</td>
+            <td>Not established by source evidence.</td>
+            <td>Institution/system owner to confirm and record securely.</td>
+          </tr>
+          <tr>
+            <td>Secrets/environment variables transferred securely</td>
+            <td>Not evidenced; values intentionally omitted.</td>
+            <td>
+              Transfer through approved secret/hosting access process, never
+              this document.
+            </td>
+          </tr>
+          <tr>
+            <td>Backups and restore tested</td>
+            <td>Not established.</td>
+            <td>
+              Database owner supplies backup policy and dated restore evidence.
+            </td>
+          </tr>
+          <tr>
+            <td>Live GPS device/provider verified</td>
+            <td>Not established; passing load reports had zero GPS events.</td>
+            <td>
+              Transport/GPS owner and technical maintainer perform controlled
+              test.
+            </td>
+          </tr>
+          <tr>
+            <td>Manual student/admin pilot completed</td>
+            <td>
+              No signed pilot evidence found in supplied repository artifacts.
+            </td>
+            <td>
+              College-approved test coordinator records users, cases, outcomes
+              and defects.
+            </td>
+          </tr>
+          <tr>
+            <td>Load/endurance evidence reviewed</td>
+            <td>
+              150-user 2-minute profile passed; planned 60-minute profile
+              incomplete; no GPS events in passing reports.
+            </td>
+            <td>
+              Technical reviewer confirms report target and approves any further
+              test.
+            </td>
+          </tr>
+          <tr>
+            <td>Support contacts, response hours, release owner</td>
+            <td>Not supplied.</td>
+            <td>Institution assigns operational contacts.</td>
+          </tr>
+          <tr>
+            <td>College acceptance/sign-off</td>
+            <td>Pending.</td>
+            <td>
+              Authorized representative records scope, release, observations and
+              signature.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Acceptance record</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Field</th>
+            <th>To be completed by authorized parties</th>
+          </tr>
+          <tr>
+            <td>Approved source revision / mobile build</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Environment and production endpoint owner</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Delivery date</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Institution representative and designation</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Acceptance status</td>
+            <td>Accepted / accepted with observations / not accepted</td>
+          </tr>
+          <tr>
+            <td>Outstanding actions and exclusions</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Institution signature / date</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Developer signature / date</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small">
+        Acceptance applies only to the recorded release and agreed scope. It
+        must not be interpreted as a statement that all deployment, GPS, backup,
+        performance or operational items above have been verified.
+      </p>
+    </section>
+
+    <section class="chapter">
+      <h2>14. Interview preparation appendix</h2>
+      <h3>30-second project explanation</h3>
+      <div class="callout">
+        “BTMS is a campus bus-tracking and transport-management system. The
+        Expo/React Native app gives a student their own bus assignment, route
+        and a freshness-aware map; authorized staff manage fleet, plans, users
+        and imports through role-protected workflows. The Node/Express backend
+        stores domain state in MongoDB and uses authenticated Socket.IO events
+        for assignment and location updates. A single GPS worker polls the
+        provider and publishes validated updates. I would describe test results
+        with their exact profile: short 150-user auth/assignment/socket testing
+        passed, but the passing run received no GPS events, and the planned
+        60-minute run did not finish.”
+      </div>
+      <h3>Two-minute technical walkthrough</h3>
+      <p>
+        Start from the user journey: the client authenticates through a REST
+        endpoint, stores a short-lived session securely on native devices and
+        verifies it on restoration. Protected API middleware checks both the
+        token and current account state. A student requests only their own
+        assignment; role checks protect fleet and administrative functions.
+      </p>
+      <p>
+        Explain the live-data path: a backend worker requests the provider's
+        current fleet payload on a 35-second cycle, validates
+        coordinates/timestamps, maps devices to buses and publishes recent
+        state. Socket.IO provides low-latency updates, while API snapshots
+        provide recovery after missed events. The app orders updates by
+        version/provider timestamp and hides stale coordinates after the
+        three-minute default freshness threshold.
+      </p>
+      <p>
+        Explain one reliability trade-off: a central GPS worker avoids each
+        mobile client polling the provider. This reduces duplicate upstream
+        calls, but makes worker ownership, health/readiness, retries and
+        single-owner fencing important. For multi-instance Socket.IO, Redis is
+        necessary for shared event delivery and rate-limit state; horizontal
+        scale must be tested rather than assumed.
+      </p>
+      <p>
+        Close with evidence and boundaries: quote the saved test report, target
+        and duration. The 150-student, two-minute profile passed its scripted
+        checks but did not observe GPS publisher events. A separate planned
+        60-minute run stopped after about 56.5 minutes with a network error.
+        Neither result is an SLA or capacity certification.
+      </p>
+      <h3>Engineering decisions worth explaining</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Decision</th>
+            <th>Reason</th>
+            <th>Trade-off / follow-up</th>
+          </tr>
+          <tr>
+            <td>Expo/React Native client</td>
+            <td>Shared mobile/web UI and Expo-managed device integrations.</td>
+            <td>
+              Native build/plugin compatibility and device testing remain
+              necessary.
+            </td>
+          </tr>
+          <tr>
+            <td>Assignment-specific access and socket rooms</td>
+            <td>
+              Students should receive only the bus information they are
+              authorized to see.
+            </td>
+            <td>
+              Room membership must be derived and reconciled as assignments
+              change.
+            </td>
+          </tr>
+          <tr>
+            <td>Central polling GPS worker</td>
+            <td>
+              Fetch the fleet data once per cycle instead of letting every
+              student call the provider.
+            </td>
+            <td>
+              Worker ownership, provider delay, data freshness and event
+              delivery need monitoring.
+            </td>
+          </tr>
+          <tr>
+            <td>MongoDB revisions/idempotency/outbox patterns</td>
+            <td>
+              Protect repeated/stale mutations and reliably propagate changes
+              across persistent workflows.
+            </td>
+            <td>
+              Transaction-capable Mongo topology and recovery procedures are
+              required for relevant operations.
+            </td>
+          </tr>
+          <tr>
+            <td>Optional Redis adapter</td>
+            <td>
+              Enables cross-instance Socket.IO and shared API rate limits.
+            </td>
+            <td>
+              Additional dependency/readiness failure mode; not needed in a
+              confirmed single-instance setup.
+            </td>
+          </tr>
+          <tr>
+            <td>Freshness-aware map state</td>
+            <td>
+              Prevents users from mistaking an old coordinate for a live bus
+              position.
+            </td>
+            <td>
+              Correctness depends on valid provider timestamps, device
+              configuration and network delivery.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Likely interview questions and evidence-led answer prompts</h3>
+      <ol>
+        <li>
+          <strong
+            >How do you prevent a student from tracking another bus?</strong
+          >
+          Explain server-side identity/role resolution for assignment and
+          authenticated socket authorization; do not rely on hiding UI controls.
+        </li>
+        <li>
+          <strong>How do you handle stale GPS?</strong> Explain provider
+          timestamp validation, ordering/version checks, three-minute default
+          freshness and explicit offline/stale behavior.
+        </li>
+        <li>
+          <strong>Why use Socket.IO instead of only polling?</strong> Explain
+          event delivery for connected clients and snapshot recovery for missed
+          updates; compare with the provider polling worker, which is a separate
+          integration path.
+        </li>
+        <li>
+          <strong>What happens if there are multiple backend instances?</strong>
+          Explain Redis adapter/shared rate limits and database-backed GPS
+          ownership; describe them as requirements to configure and validate,
+          not automatically proven scale.
+        </li>
+        <li>
+          <strong
+            >How are duplicate administrative operations controlled?</strong
+          >
+          Discuss idempotency keys, expected revisions, transaction boundaries,
+          audit/outbox state and row-level import results—only where applicable
+          to the operation.
+        </li>
+        <li>
+          <strong>What did your load test prove?</strong> State the exact
+          target/profile/hold, successful login/request/socket counts and zero
+          GPS events; identify the incomplete endurance run. Never convert “150
+          test accounts” into “150-user production capacity.”
+        </li>
+        <li>
+          <strong>What would you improve next?</strong> Propose an instrumented
+          staging endurance run with GPS event verification and resource
+          metrics, plus verified backup restore and a controlled college pilot.
+        </li>
+      </ol>
+      <div class="warning">
+        <strong>Attribution reminder.</strong> This document analyzes repository
+        behavior, not individual authorship. For an academic
+        presentation/interview, describe your own contribution accurately and be
+        ready to show the code/test evidence for claims you personally make.
+      </div>
+    </section>
+
+    <section class="chapter">
+      <h2>Appendix A — Source-of-truth references</h2>
+      <p>
+        The following repository locations are useful for maintenance and
+        technical review:
+      </p>
+      <table>
+        <tbody>
+          <tr>
+            <th>Area</th>
+            <th>Primary source</th>
+          </tr>
+          <tr>
+            <td>Mobile root/navigation</td>
+            <td>
+              <code>frontend/App.js</code>,
+              <code>frontend/src/navigation/BottomNavigator.js</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Mobile authentication/API environment</td>
+            <td>
+              <code>frontend/src/context/AuthContext.js</code>,
+              <code>frontend/src/api/api.js</code>,
+              <code>frontend/src/config/backendEnvironment.cjs</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Student tracking/socket/map</td>
+            <td>
+              <code>frontend/src/context/BusContext.js</code>,
+              <code>frontend/src/screens/HomeScreen.js</code>,
+              <code>frontend/src/components/Map/OSMMap.js</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Server entry and runtime</td>
+            <td>
+              <code>backend/server.js</code>,
+              <code>backend/src/runtime.js</code>,
+              <code>backend/src/app.js</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Routes and authorization</td>
+            <td>
+              <code>backend/src/routes/</code>,
+              <code>backend/src/middleware/auth.js</code>
+            </td>
+          </tr>
+          <tr>
+            <td>GPS, Socket.IO and workers</td>
+            <td>
+              <code>backend/src/services/gpsService.js</code>,
+              <code>backend/src/workers/gpsSyncWorker.js</code>,
+              <code>backend/src/socket/</code>,
+              <code>backend/src/config/sharedServices.js</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Models and persistence</td>
+            <td><code>backend/src/models/</code></td>
+          </tr>
+          <tr>
+            <td>Static super-admin console</td>
+            <td>
+              <code>docs/index.html</code>, <code>docs/app.js</code>,
+              <code>docs/config.js</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Project/test/deployment guidance</td>
+            <td>
+              <code>README.md</code>, <code>backend/README.md</code>,
+              <code>backend/docs/</code>, <code>docs/release/</code>,
+              <code>backend/load-tests/reports/</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>Appendix B — Acronyms</h2>
+      <table>
+        <tbody>
+          <tr>
+            <th>Term</th>
+            <th>Meaning</th>
+          </tr>
+          <tr>
+            <td>API</td>
+            <td>Application Programming Interface</td>
+          </tr>
+          <tr>
+            <td>BTMS</td>
+            <td>Bus Tracking Management System</td>
+          </tr>
+          <tr>
+            <td>GPS</td>
+            <td>Global Positioning System</td>
+          </tr>
+          <tr>
+            <td>JWT</td>
+            <td>JSON Web Token</td>
+          </tr>
+          <tr>
+            <td>KIOT</td>
+            <td>Knowledge Institute of Technology</td>
+          </tr>
+          <tr>
+            <td>RPO / RTO</td>
+            <td>
+              Recovery Point Objective / Recovery Time Objective, to be agreed
+              by the system owner
+            </td>
+          </tr>
+          <tr>
+            <td>REST</td>
+            <td>Representational State Transfer</td>
+          </tr>
+          <tr>
+            <td>Socket.IO</td>
+            <td>
+              Event-based client/server communication library used for real-time
+              updates
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="small center">
+        End of document • BTMS-DOC-001 • Version 1.0 • 02 December 2026
+      </p>
+    </section>
+  </body>
+</html>

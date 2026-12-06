@@ -1,0 +1,286 @@
+{
+  "test": "combined_authenticated_student_http_socket_capacity",
+  "profile": "SMOKE_20_2_MINUTES",
+  "generatedAt": "2026-11-30T02:07:02.282Z",
+  "targetHostname": "bts-kiot-1.onrender.com",
+  "plannedStudents": 20,
+  "uniqueAccountsUsed": 20,
+  "rampDurationMs": 10000,
+  "requestedHoldDurationMs": 120000,
+  "actualHoldDurationMs": 0,
+  "holdStartedOnlyAfterAllAssignmentsConfirmed": false,
+  "holdCompleted": false,
+  "authentication": {
+    "loginRequestTimeoutMs": 120000,
+    "loginSequenceDeadlineMs": 120000,
+    "authBusyRetryLimit": 3,
+    "authBusyRetryJitterMs": 250,
+    "uniqueStudentsScheduled": 20,
+    "initialLoginRequests": 20,
+    "totalLoginHttpRequests": 20,
+    "authBusyResponses": 0,
+    "authBusyRetries": 0,
+    "authBusyDetails": [],
+    "successfulFinalStudentLogins": 0,
+    "studentsExhaustedRetries": 0,
+    "clientLoginCompletionDurationsMs": [],
+    "loginCompletionDurationMs": {
+      "count": 0,
+      "averageMs": null,
+      "minMs": null,
+      "p50Ms": null,
+      "p90Ms": null,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null
+    },
+    "backpressureOccurred": false,
+    "attempts": 20,
+    "successfulResponses": 0,
+    "failures": 0,
+    "activeStudentLoginsVerified": 0,
+    "cancelledRequests": 20,
+    "cancelledSequences": 0,
+    "failureDetails": [],
+    "finalFailureDetails": [],
+    "cancellationDetails": [
+      {
+        "client": "student-001",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-002",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-003",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-004",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-005",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-006",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-007",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-008",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-009",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-010",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-011",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-012",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-013",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-014",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-015",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-016",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-017",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-018",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-019",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      },
+      {
+        "client": "student-020",
+        "httpStatus": null,
+        "failureType": "cancelled_by_run_stop",
+        "errorName": "AbortError",
+        "errorCode": null,
+        "attempt": 20,
+        "cancelledDuring": "login_request"
+      }
+    ]
+  },
+  "http": {
+    "requestTimeoutMs": 15000,
+    "readOnlyRequestCount": 0,
+    "failures": 0,
+    "cancelledRequests": 0,
+    "failureDetails": [],
+    "methodsDuringHold": [
+      "GET"
+    ],
+    "endpoints": [
+      "GET /api/bus/my-assignment",
+      "GET /api/bus/routes/:busNo",
+      "GET /api/bus/location/:busNo"
+    ],
+    "latencyMs": {
+      "count": 0,
+      "averageMs": null,
+      "minMs": null,
+      "p50Ms": null,
+      "p90Ms": null,
+      "p95Ms": null,
+      "p99Ms": null,
+      "maxMs": null
+    }
+  },
+  "sockets": {
+    "connectionEvents": 0,
+    "connectionFailures": 0,
+    "unexpectedDisconnections": 0,
+    "assignmentConfirmations": 0,
+    "controlledDisconnects": 0,
+    "controlledReconnects": 0,
+    "controlledReconnectFailures": 0,
+    "actualPublisherLocationEventsReceived": 0,
+    "actualGpsPublisherEventsReceived": 0,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 0,
+    "activeConnectionsAtEnd": 0
+  },
+  "gpsDelivery": {
+    "status": "NOT_TESTED",
+    "outcome": "NOT_TESTED",
+    "pass": null,
+    "unavailableReason": "No valid GPS publisher-shaped locationUpdate event was received; GPS delivery was not evaluated.",
+    "publisherLocationEventsReceived": 0,
+    "actualGpsPublisherEventsReceived": 0,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 0,
+    "studentsWithoutActualGpsEvents": null
+  },
+  "gpsDeliveryEvidence": "Counted only received locationUpdate socket events containing eventId, locationVersion, providerTimestamp, online status, and valid coordinates. Student sockets use the server-resolved assigned_bus_<id> room; no location event is synthesized or requested by the runner.",
+  "clients": [],
+  "elapsedDurationMs": 20315,
+  "stopReason": "received SIGINT (Ctrl+C)",
+  "fatalError": "received SIGINT (Ctrl+C)",
+  "cleanupCompleted": true,
+  "pass": false
+}

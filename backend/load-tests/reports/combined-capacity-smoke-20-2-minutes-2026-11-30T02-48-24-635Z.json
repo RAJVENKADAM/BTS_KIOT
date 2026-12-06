@@ -1,0 +1,391 @@
+{
+  "test": "combined_authenticated_student_http_socket_capacity",
+  "profile": "SMOKE_20_2_MINUTES",
+  "generatedAt": "2026-11-30T02:48:24.635Z",
+  "targetHostname": "bts-kiot-1.onrender.com",
+  "plannedStudents": 20,
+  "uniqueAccountsUsed": 20,
+  "rampDurationMs": 10000,
+  "requestedHoldDurationMs": 120000,
+  "actualHoldDurationMs": 85990,
+  "holdStartedOnlyAfterAllAssignmentsConfirmed": true,
+  "holdCompleted": false,
+  "authentication": {
+    "loginRequestTimeoutMs": 120000,
+    "loginSequenceDeadlineMs": 120000,
+    "authBusyRetryLimit": 3,
+    "authBusyRetryJitterMs": 250,
+    "uniqueStudentsScheduled": 20,
+    "initialLoginRequests": 20,
+    "totalLoginHttpRequests": 20,
+    "authBusyResponses": 0,
+    "authBusyRetries": 0,
+    "authBusyDetails": [],
+    "successfulFinalStudentLogins": 20,
+    "studentsExhaustedRetries": 0,
+    "clientLoginCompletionDurationsMs": [
+      {
+        "client": "student-019",
+        "durationMs": 16296
+      },
+      {
+        "client": "student-012",
+        "durationMs": 19832
+      },
+      {
+        "client": "student-013",
+        "durationMs": 19663
+      },
+      {
+        "client": "student-020",
+        "durationMs": 17590
+      },
+      {
+        "client": "student-014",
+        "durationMs": 20973
+      },
+      {
+        "client": "student-016",
+        "durationMs": 20464
+      },
+      {
+        "client": "student-006",
+        "durationMs": 26366
+      },
+      {
+        "client": "student-001",
+        "durationMs": 29276
+      },
+      {
+        "client": "student-003",
+        "durationMs": 29396
+      },
+      {
+        "client": "student-007",
+        "durationMs": 27866
+      },
+      {
+        "client": "student-008",
+        "durationMs": 28855
+      },
+      {
+        "client": "student-004",
+        "durationMs": 30868
+      },
+      {
+        "client": "student-010",
+        "durationMs": 28868
+      },
+      {
+        "client": "student-015",
+        "durationMs": 26764
+      },
+      {
+        "client": "student-011",
+        "durationMs": 29270
+      },
+      {
+        "client": "student-017",
+        "durationMs": 26359
+      },
+      {
+        "client": "student-018",
+        "durationMs": 26056
+      },
+      {
+        "client": "student-002",
+        "durationMs": 34186
+      },
+      {
+        "client": "student-005",
+        "durationMs": 32805
+      },
+      {
+        "client": "student-009",
+        "durationMs": 30814
+      }
+    ],
+    "loginCompletionDurationMs": {
+      "count": 20,
+      "averageMs": 26128.35,
+      "minMs": 16296,
+      "p50Ms": 26764,
+      "p90Ms": 30868,
+      "p95Ms": 32805,
+      "p99Ms": 34186,
+      "maxMs": 34186
+    },
+    "backpressureOccurred": false,
+    "attempts": 20,
+    "successfulResponses": 20,
+    "failures": 0,
+    "activeStudentLoginsVerified": 20,
+    "cancelledRequests": 0,
+    "cancelledSequences": 0,
+    "failureDetails": [],
+    "finalFailureDetails": [],
+    "cancellationDetails": []
+  },
+  "http": {
+    "requestTimeoutMs": 15000,
+    "readOnlyRequestCount": 29,
+    "failures": 1,
+    "cancelledRequests": 3,
+    "failureDetails": [
+      {
+        "client": "student-016",
+        "method": "GET",
+        "endpoint": "my-assignment",
+        "path": "/api/bus/my-assignment",
+        "timestamp": "2026-11-30T02:48:24.604Z",
+        "elapsedTestMs": 121573,
+        "requestDurationMs": 10597,
+        "httpStatus": null,
+        "statusText": null,
+        "errorName": "TypeError",
+        "errorMessage": "fetch failed",
+        "failureType": "network_error",
+        "secondaryToFailure": false
+      },
+      {
+        "client": "student-006",
+        "method": "GET",
+        "endpoint": "routes",
+        "path": "/api/bus/routes/50",
+        "timestamp": "2026-11-30T02:48:24.631Z",
+        "elapsedTestMs": 121600,
+        "requestDurationMs": 7633,
+        "httpStatus": null,
+        "statusText": null,
+        "errorName": "AbortError",
+        "errorMessage": "This operation was aborted",
+        "failureType": "cancellation",
+        "secondaryToFailure": true,
+        "cancellationReason": "Read-only HTTP network_error for student-016: GET /api/bus/my-assignment after 10597ms (TypeError: fetch failed)."
+      },
+      {
+        "client": "student-001",
+        "method": "GET",
+        "endpoint": "location",
+        "path": "/api/bus/location/2",
+        "timestamp": "2026-11-30T02:48:24.631Z",
+        "elapsedTestMs": 121600,
+        "requestDurationMs": 4695,
+        "httpStatus": null,
+        "statusText": null,
+        "errorName": "AbortError",
+        "errorMessage": "This operation was aborted",
+        "failureType": "cancellation",
+        "secondaryToFailure": true,
+        "cancellationReason": "Read-only HTTP network_error for student-016: GET /api/bus/my-assignment after 10597ms (TypeError: fetch failed)."
+      },
+      {
+        "client": "student-003",
+        "method": "GET",
+        "endpoint": "my-assignment",
+        "path": "/api/bus/my-assignment",
+        "timestamp": "2026-11-30T02:48:24.631Z",
+        "elapsedTestMs": 121601,
+        "requestDurationMs": 1641,
+        "httpStatus": null,
+        "statusText": null,
+        "errorName": "AbortError",
+        "errorMessage": "This operation was aborted",
+        "failureType": "cancellation",
+        "secondaryToFailure": true,
+        "cancellationReason": "Read-only HTTP network_error for student-016: GET /api/bus/my-assignment after 10597ms (TypeError: fetch failed)."
+      }
+    ],
+    "methodsDuringHold": [
+      "GET"
+    ],
+    "endpoints": [
+      "GET /api/bus/my-assignment",
+      "GET /api/bus/routes/:busNo",
+      "GET /api/bus/location/:busNo"
+    ],
+    "latencyMs": {
+      "count": 25,
+      "averageMs": 831.78,
+      "minMs": 232.13,
+      "p50Ms": 337.52,
+      "p90Ms": 1301.61,
+      "p95Ms": 1645.19,
+      "p99Ms": 9502.9,
+      "maxMs": 9502.9
+    }
+  },
+  "sockets": {
+    "connectionEvents": 21,
+    "connectionFailures": 0,
+    "unexpectedDisconnections": 0,
+    "assignmentConfirmations": 21,
+    "controlledDisconnects": 1,
+    "controlledReconnects": 1,
+    "controlledReconnectFailures": 0,
+    "actualPublisherLocationEventsReceived": 6,
+    "actualGpsPublisherEventsReceived": 6,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 3,
+    "activeConnectionsAtEnd": 20
+  },
+  "gpsDelivery": {
+    "status": "TESTED",
+    "outcome": "FAIL",
+    "pass": false,
+    "unavailableReason": null,
+    "publisherLocationEventsReceived": 6,
+    "actualGpsPublisherEventsReceived": 6,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 3,
+    "studentsWithoutActualGpsEvents": 17
+  },
+  "gpsDeliveryEvidence": "Counted only received locationUpdate socket events containing eventId, locationVersion, providerTimestamp, online status, and valid coordinates. Student sockets use the server-resolved assigned_bus_<id> room; no location event is synthesized or requested by the runner.",
+  "clients": [
+    {
+      "client": "student-019",
+      "assignmentConfirmed": true,
+      "socketConnections": 2,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-012",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-013",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-020",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-014",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-016",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-006",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-001",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-003",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 2
+    },
+    {
+      "client": "student-007",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-008",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-004",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-010",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-015",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 2
+    },
+    {
+      "client": "student-011",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-017",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-018",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-002",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-005",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 0
+    },
+    {
+      "client": "student-009",
+      "assignmentConfirmed": true,
+      "socketConnections": 1,
+      "readOnlyRequests": 1,
+      "receivedGpsPublisherEvents": 2
+    }
+  ],
+  "elapsedDurationMs": 121607,
+  "stopReason": "Read-only HTTP network_error for student-016: GET /api/bus/my-assignment after 10597ms (TypeError: fetch failed).",
+  "fatalError": "Read-only HTTP network_error for student-016: GET /api/bus/my-assignment after 10597ms (TypeError: fetch failed).",
+  "cleanupCompleted": true,
+  "pass": false
+}

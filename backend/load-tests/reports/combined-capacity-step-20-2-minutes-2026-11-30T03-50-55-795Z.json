@@ -1,0 +1,945 @@
+{
+  "test": "combined_authenticated_student_http_socket_capacity",
+  "profile": "STEP_20_2_MINUTES",
+  "testStartedAt": "2026-11-30T03:47:56.827Z",
+  "testEndedAt": "2026-11-30T03:50:55.795Z",
+  "generatedAt": "2026-11-30T03:50:55.795Z",
+  "targetHostname": "bts-kiot-1.onrender.com",
+  "plannedStudents": 20,
+  "uniqueAccountsUsed": 20,
+  "rampDurationMs": 60000,
+  "requestedHoldDurationMs": 120000,
+  "plannedHoldDurationMs": 120000,
+  "actualHoldDurationMs": 120000,
+  "holdStartedOnlyAfterAllAssignmentsConfirmed": true,
+  "holdCompleted": true,
+  "authentication": {
+    "loginRequestTimeoutMs": 120000,
+    "loginSequenceDeadlineMs": 120000,
+    "authBusyRetryLimit": 3,
+    "authBusyRetryJitterMs": 250,
+    "uniqueStudentsScheduled": 20,
+    "initialLoginRequests": 20,
+    "totalLoginHttpRequests": 20,
+    "authBusyResponses": 0,
+    "authBusyRetries": 0,
+    "authBusyDetails": [],
+    "successfulFinalStudentLogins": 20,
+    "studentsExhaustedRetries": 0,
+    "clientLoginCompletionDurationsMs": [
+      {
+        "client": "student-001",
+        "durationMs": 1877
+      },
+      {
+        "client": "student-002",
+        "durationMs": 1308
+      },
+      {
+        "client": "student-003",
+        "durationMs": 1609
+      },
+      {
+        "client": "student-004",
+        "durationMs": 1324
+      },
+      {
+        "client": "student-005",
+        "durationMs": 1310
+      },
+      {
+        "client": "student-006",
+        "durationMs": 1236
+      },
+      {
+        "client": "student-007",
+        "durationMs": 1317
+      },
+      {
+        "client": "student-008",
+        "durationMs": 1201
+      },
+      {
+        "client": "student-009",
+        "durationMs": 1391
+      },
+      {
+        "client": "student-010",
+        "durationMs": 1247
+      },
+      {
+        "client": "student-011",
+        "durationMs": 1213
+      },
+      {
+        "client": "student-012",
+        "durationMs": 1486
+      },
+      {
+        "client": "student-013",
+        "durationMs": 1196
+      },
+      {
+        "client": "student-014",
+        "durationMs": 1232
+      },
+      {
+        "client": "student-015",
+        "durationMs": 1400
+      },
+      {
+        "client": "student-016",
+        "durationMs": 1101
+      },
+      {
+        "client": "student-017",
+        "durationMs": 1235
+      },
+      {
+        "client": "student-018",
+        "durationMs": 1233
+      },
+      {
+        "client": "student-019",
+        "durationMs": 1427
+      },
+      {
+        "client": "student-020",
+        "durationMs": 1303
+      }
+    ],
+    "loginCompletionDurationMs": {
+      "count": 20,
+      "averageMs": 1332.3,
+      "minMs": 1101,
+      "p50Ms": 1303,
+      "p90Ms": 1486,
+      "p95Ms": 1609,
+      "p99Ms": 1877,
+      "maxMs": 1877
+    },
+    "backpressureOccurred": false,
+    "attempts": 20,
+    "successfulResponses": 20,
+    "failures": 0,
+    "activeStudentLoginsVerified": 20,
+    "cancelledRequests": 0,
+    "cancelledSequences": 0,
+    "failureDetails": [],
+    "finalFailureDetails": [],
+    "cancellationDetails": []
+  },
+  "http": {
+    "requestTimeoutMs": 15000,
+    "p95TargetMs": 2000,
+    "minimumSuccessfulSamplesPerEndpoint": 5,
+    "readOnlyRequestCount": 40,
+    "failures": 0,
+    "independentFailures": 0,
+    "cancelledRequests": 0,
+    "failureDetails": [],
+    "methodsDuringHold": [
+      "GET"
+    ],
+    "endpoints": [
+      "GET /api/bus/my-assignment",
+      "GET /api/bus/routes/:busNo",
+      "GET /api/bus/location/:busNo"
+    ],
+    "reliabilityOutcome": "PASS",
+    "latencyAcceptance": {
+      "targetP95Ms": 2000,
+      "minimumSuccessfulSamplesPerEndpoint": 5,
+      "status": "PASS",
+      "pass": true,
+      "endpoints": {
+        "GET /api/bus/my-assignment": {
+          "count": 13,
+          "averageMs": 494.09,
+          "minMs": 300.47,
+          "p50Ms": 460.06,
+          "p90Ms": 777.29,
+          "p95Ms": 835.29,
+          "p99Ms": 835.29,
+          "maxMs": 835.29,
+          "status": "PASS"
+        },
+        "GET /api/bus/routes/:busNo": {
+          "count": 14,
+          "averageMs": 417.1,
+          "minMs": 290.06,
+          "p50Ms": 350.85,
+          "p90Ms": 625.5,
+          "p95Ms": 662.23,
+          "p99Ms": 662.23,
+          "maxMs": 662.23,
+          "status": "PASS"
+        },
+        "GET /api/bus/location/:busNo": {
+          "count": 13,
+          "averageMs": 438.89,
+          "minMs": 288.82,
+          "p50Ms": 350.32,
+          "p90Ms": 679.33,
+          "p95Ms": 686.5,
+          "p99Ms": 686.5,
+          "maxMs": 686.5,
+          "status": "PASS"
+        }
+      }
+    },
+    "endpointLatency": {
+      "GET /api/bus/my-assignment": {
+        "count": 13,
+        "averageMs": 494.09,
+        "minMs": 300.47,
+        "p50Ms": 460.06,
+        "p90Ms": 777.29,
+        "p95Ms": 835.29,
+        "p99Ms": 835.29,
+        "maxMs": 835.29,
+        "status": "PASS"
+      },
+      "GET /api/bus/routes/:busNo": {
+        "count": 14,
+        "averageMs": 417.1,
+        "minMs": 290.06,
+        "p50Ms": 350.85,
+        "p90Ms": 625.5,
+        "p95Ms": 662.23,
+        "p99Ms": 662.23,
+        "maxMs": 662.23,
+        "status": "PASS"
+      },
+      "GET /api/bus/location/:busNo": {
+        "count": 13,
+        "averageMs": 438.89,
+        "minMs": 288.82,
+        "p50Ms": 350.32,
+        "p90Ms": 679.33,
+        "p95Ms": 686.5,
+        "p99Ms": 686.5,
+        "maxMs": 686.5,
+        "status": "PASS"
+      }
+    }
+  },
+  "sockets": {
+    "connectionEvents": 21,
+    "connectionFailures": 0,
+    "unexpectedDisconnections": 0,
+    "assignmentConfirmations": 21,
+    "controlledDisconnects": 1,
+    "controlledReconnects": 1,
+    "controlledReconnectFailures": 0,
+    "actualPublisherLocationEventsReceived": 0,
+    "actualGpsPublisherEventsReceived": 0,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 0,
+    "activeConnectionsAtEnd": 20
+  },
+  "gpsDelivery": {
+    "status": "NOT_TESTED",
+    "outcome": "NOT_TESTED",
+    "pass": null,
+    "unavailableReason": "No valid live GPS source data available in staging.",
+    "publisherLocationEventsReceived": 0,
+    "actualGpsPublisherEventsReceived": 0,
+    "uniqueGpsPublisherEventsObserved": 0,
+    "invalidLocationEventsIgnored": 0,
+    "studentsReceivingActualGpsEvents": 0,
+    "eligibleEventsEvaluated": 0,
+    "studentsWithNoEligibleGpsEvents": 20,
+    "studentsMissingEligibleGpsDelivery": [],
+    "events": []
+  },
+  "gpsDeliveryEvidence": "Counted only received provider-sourced locationUpdate events with eventId, busId, locationVersion, providerTimestamp, publication time, target rooms, online status, and valid coordinates. Expected recipients are connected students with a server-confirmed room join for that bus at publication time. No location event is synthesized or requested by the runner.",
+  "resourceObservations": {
+    "status": "NOT_CAPTURED",
+    "renderCpuPercent": null,
+    "renderMemoryBytes": null,
+    "renderInstanceRestarts": null,
+    "mongoCommandLatencyMs": null,
+    "reason": "The runner does not have access to Render or MongoDB monitoring APIs; collect those observations separately."
+  },
+  "clients": [
+    {
+      "client": "student-001",
+      "assignedBusId": "6aa200ba38033a726fe35fcf",
+      "assignedBusNo": "2",
+      "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "controlled_reconnect",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6aa200ba38033a726fe35fcf",
+          "assignedBusNo": "2",
+          "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:47:59.687Z",
+          "source": "initial_socket"
+        },
+        {
+          "assignedBusId": "6aa200ba38033a726fe35fcf",
+          "assignedBusNo": "2",
+          "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:49:27.770Z",
+          "source": "controlled_reconnect"
+        }
+      ],
+      "socketConnections": 2,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:47:59.206Z",
+          "disconnectedAt": "2026-11-30T03:49:25.661Z"
+        },
+        {
+          "connectedAt": "2026-11-30T03:49:27.524Z",
+          "disconnectedAt": "2026-11-30T03:50:55.974Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-002",
+      "assignedBusId": "6ae57abd77575c5ba2b13afb",
+      "assignedBusNo": "3",
+      "assignedRoom": "assigned_bus_6ae57abd77575c5ba2b13afb",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57abd77575c5ba2b13afb",
+          "assignedBusNo": "3",
+          "assignedRoom": "assigned_bus_6ae57abd77575c5ba2b13afb",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:02.117Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:01.356Z",
+          "disconnectedAt": "2026-11-30T03:50:55.521Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-003",
+      "assignedBusId": "6a25331af53f284a54a92795",
+      "assignedBusNo": "4",
+      "assignedRoom": "assigned_bus_6a25331af53f284a54a92795",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6a25331af53f284a54a92795",
+          "assignedBusNo": "4",
+          "assignedRoom": "assigned_bus_6a25331af53f284a54a92795",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:05.579Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:04.902Z",
+          "disconnectedAt": "2026-11-30T03:50:55.595Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-004",
+      "assignedBusId": "6ae57aed77575c5ba2b13b09",
+      "assignedBusNo": "6",
+      "assignedRoom": "assigned_bus_6ae57aed77575c5ba2b13b09",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57aed77575c5ba2b13b09",
+          "assignedBusNo": "6",
+          "assignedRoom": "assigned_bus_6ae57aed77575c5ba2b13b09",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:08.334Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:07.688Z",
+          "disconnectedAt": "2026-11-30T03:50:55.548Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-005",
+      "assignedBusId": "6ae57a7f77575c5ba2b13ad8",
+      "assignedBusNo": "46",
+      "assignedRoom": "assigned_bus_6ae57a7f77575c5ba2b13ad8",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57a7f77575c5ba2b13ad8",
+          "assignedBusNo": "46",
+          "assignedRoom": "assigned_bus_6ae57a7f77575c5ba2b13ad8",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:11.236Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:10.596Z",
+          "disconnectedAt": "2026-11-30T03:50:55.529Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-006",
+      "assignedBusId": "6ae57aa477575c5ba2b13af2",
+      "assignedBusNo": "50",
+      "assignedRoom": "assigned_bus_6ae57aa477575c5ba2b13af2",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57aa477575c5ba2b13af2",
+          "assignedBusNo": "50",
+          "assignedRoom": "assigned_bus_6ae57aa477575c5ba2b13af2",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:14.422Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:13.769Z",
+          "disconnectedAt": "2026-11-30T03:50:55.628Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-007",
+      "assignedBusId": "6aa200ba38033a726fe35fcf",
+      "assignedBusNo": "2",
+      "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6aa200ba38033a726fe35fcf",
+          "assignedBusNo": "2",
+          "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:17.025Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:16.825Z",
+          "disconnectedAt": "2026-11-30T03:50:55.955Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-008",
+      "assignedBusId": "6ae57abd77575c5ba2b13afb",
+      "assignedBusNo": "3",
+      "assignedRoom": "assigned_bus_6ae57abd77575c5ba2b13afb",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57abd77575c5ba2b13afb",
+          "assignedBusNo": "3",
+          "assignedRoom": "assigned_bus_6ae57abd77575c5ba2b13afb",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:19.844Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:19.498Z",
+          "disconnectedAt": "2026-11-30T03:50:55.818Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-009",
+      "assignedBusId": "6a25331af53f284a54a92795",
+      "assignedBusNo": "4",
+      "assignedRoom": "assigned_bus_6a25331af53f284a54a92795",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6a25331af53f284a54a92795",
+          "assignedBusNo": "4",
+          "assignedRoom": "assigned_bus_6a25331af53f284a54a92795",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:23.129Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:22.943Z",
+          "disconnectedAt": "2026-11-30T03:50:55.969Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-010",
+      "assignedBusId": "6ae57aed77575c5ba2b13b09",
+      "assignedBusNo": "6",
+      "assignedRoom": "assigned_bus_6ae57aed77575c5ba2b13b09",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57aed77575c5ba2b13b09",
+          "assignedBusNo": "6",
+          "assignedRoom": "assigned_bus_6ae57aed77575c5ba2b13b09",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:25.940Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:25.748Z",
+          "disconnectedAt": "2026-11-30T03:50:55.965Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-011",
+      "assignedBusId": "6ae57a7f77575c5ba2b13ad8",
+      "assignedBusNo": "46",
+      "assignedRoom": "assigned_bus_6ae57a7f77575c5ba2b13ad8",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57a7f77575c5ba2b13ad8",
+          "assignedBusNo": "46",
+          "assignedRoom": "assigned_bus_6ae57a7f77575c5ba2b13ad8",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:28.882Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:28.691Z",
+          "disconnectedAt": "2026-11-30T03:50:55.967Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-012",
+      "assignedBusId": "6ae57aa477575c5ba2b13af2",
+      "assignedBusNo": "50",
+      "assignedRoom": "assigned_bus_6ae57aa477575c5ba2b13af2",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57aa477575c5ba2b13af2",
+          "assignedBusNo": "50",
+          "assignedRoom": "assigned_bus_6ae57aa477575c5ba2b13af2",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:32.150Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:31.968Z",
+          "disconnectedAt": "2026-11-30T03:50:55.964Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-013",
+      "assignedBusId": "6aa200ba38033a726fe35fcf",
+      "assignedBusNo": "2",
+      "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6aa200ba38033a726fe35fcf",
+          "assignedBusNo": "2",
+          "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:34.847Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:34.664Z",
+          "disconnectedAt": "2026-11-30T03:50:55.974Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-014",
+      "assignedBusId": "6ae57abd77575c5ba2b13afb",
+      "assignedBusNo": "3",
+      "assignedRoom": "assigned_bus_6ae57abd77575c5ba2b13afb",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57abd77575c5ba2b13afb",
+          "assignedBusNo": "3",
+          "assignedRoom": "assigned_bus_6ae57abd77575c5ba2b13afb",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:37.902Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:37.687Z",
+          "disconnectedAt": "2026-11-30T03:50:55.964Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-015",
+      "assignedBusId": "6a25331af53f284a54a92795",
+      "assignedBusNo": "4",
+      "assignedRoom": "assigned_bus_6a25331af53f284a54a92795",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6a25331af53f284a54a92795",
+          "assignedBusNo": "4",
+          "assignedRoom": "assigned_bus_6a25331af53f284a54a92795",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:41.065Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:40.816Z",
+          "disconnectedAt": "2026-11-30T03:50:55.912Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-016",
+      "assignedBusId": "6ae57aed77575c5ba2b13b09",
+      "assignedBusNo": "6",
+      "assignedRoom": "assigned_bus_6ae57aed77575c5ba2b13b09",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57aed77575c5ba2b13b09",
+          "assignedBusNo": "6",
+          "assignedRoom": "assigned_bus_6ae57aed77575c5ba2b13b09",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:43.675Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:43.541Z",
+          "disconnectedAt": "2026-11-30T03:50:55.967Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-017",
+      "assignedBusId": "6ae57a7f77575c5ba2b13ad8",
+      "assignedBusNo": "46",
+      "assignedRoom": "assigned_bus_6ae57a7f77575c5ba2b13ad8",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57a7f77575c5ba2b13ad8",
+          "assignedBusNo": "46",
+          "assignedRoom": "assigned_bus_6ae57a7f77575c5ba2b13ad8",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:46.859Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:46.658Z",
+          "disconnectedAt": "2026-11-30T03:50:55.967Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-018",
+      "assignedBusId": "6ae57aa477575c5ba2b13af2",
+      "assignedBusNo": "50",
+      "assignedRoom": "assigned_bus_6ae57aa477575c5ba2b13af2",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57aa477575c5ba2b13af2",
+          "assignedBusNo": "50",
+          "assignedRoom": "assigned_bus_6ae57aa477575c5ba2b13af2",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:49.875Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:49.645Z",
+          "disconnectedAt": "2026-11-30T03:50:55.932Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-019",
+      "assignedBusId": "6aa200ba38033a726fe35fcf",
+      "assignedBusNo": "2",
+      "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6aa200ba38033a726fe35fcf",
+          "assignedBusNo": "2",
+          "assignedRoom": "assigned_bus_6aa200ba38033a726fe35fcf",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:53.213Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:53.024Z",
+          "disconnectedAt": "2026-11-30T03:50:55.960Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    },
+    {
+      "client": "student-020",
+      "assignedBusId": "6ae57abd77575c5ba2b13afb",
+      "assignedBusNo": "3",
+      "assignedRoom": "assigned_bus_6ae57abd77575c5ba2b13afb",
+      "assignmentConfirmed": true,
+      "assignmentConfirmationSource": "initial_socket",
+      "roomJoinConfirmed": true,
+      "assignmentChangedDuringRun": false,
+      "assignmentHistory": [
+        {
+          "assignedBusId": "6ae57abd77575c5ba2b13afb",
+          "assignedBusNo": "3",
+          "assignedRoom": "assigned_bus_6ae57abd77575c5ba2b13afb",
+          "roomJoined": true,
+          "confirmedAt": "2026-11-30T03:48:55.964Z",
+          "source": "initial_socket"
+        }
+      ],
+      "socketConnections": 1,
+      "connectionHistory": [
+        {
+          "connectedAt": "2026-11-30T03:48:55.776Z",
+          "disconnectedAt": "2026-11-30T03:50:55.971Z"
+        }
+      ],
+      "readOnlyRequests": 2,
+      "receivedGpsPublisherEvents": 0,
+      "receivedGpsEventIds": [],
+      "expectedGpsEventCount": 0,
+      "actualGpsEventCount": 0,
+      "gpsDeliveryResult": "NOT_ELIGIBLE"
+    }
+  ],
+  "elapsedDurationMs": 178968,
+  "stopReason": null,
+  "fatalError": null,
+  "cleanupCompleted": true,
+  "coreCapacityPass": true,
+  "pass": true
+}
