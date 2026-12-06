@@ -35,7 +35,7 @@ test("provider normalization retains provider event time and does not synthesize
   assert.equal("timestamp" in locations.get("device-1"), false);
 });
 
-test("provider timestamp diagnostics retain the selected field and original value type", () => {
+test("provider timestamp diagnostics retain the newest field and original value type", () => {
   const locations = normalizeLocationResponse([
     providerRecord({
       isoDate: 1_799_999_000_000,
@@ -50,6 +50,21 @@ test("provider timestamp diagnostics retain the selected field and original valu
     location.providerTimestamp,
     new Date(1_799_999_000_000).toISOString(),
   );
+});
+
+test("GPS normalization selects a newer timestamp when isoDate is stale", () => {
+  const recentTimestamp = new Date(Date.now() - 15_000).toISOString();
+  const locations = normalizeLocationResponse([
+    providerRecord({
+      isoDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      timestamp: recentTimestamp,
+    }),
+  ]);
+  const location = locations.get("device-1");
+
+  assert.equal(location.providerTimestampField, "timestamp");
+  assert.equal(location.providerTimestamp, recentTimestamp);
+  assert.ok(Date.now() - Date.parse(location.providerTimestamp) < 180_000);
 });
 
 test("duplicate provider records select the newest provider time independent of list order", () => {

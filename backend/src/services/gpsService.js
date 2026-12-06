@@ -87,14 +87,27 @@ function normalizeLocationResponse(payload) {
       "date",
       "ts",
     ];
-    const timestampField = timestampFields.find(
-      (key) =>
-        item?.[key] !== undefined &&
-        item?.[key] !== null &&
-        item?.[key] !== "",
+    const timestampCandidates = timestampFields.flatMap(
+      (field, priority) => {
+        const value = item?.[field];
+        if (value === undefined || value === null || value === "") return [];
+        const date = new Date(value);
+        const time = date.getTime();
+        return Number.isFinite(time) ? [{ field, value, date, time, priority }] : [];
+      },
     );
-    const timestampRaw =
-      timestampField === undefined ? undefined : item[timestampField];
+    const timestampCandidate = timestampCandidates.reduce(
+      (newest, candidate) =>
+        !newest ||
+        candidate.time > newest.time ||
+        (candidate.time === newest.time &&
+          candidate.priority < newest.priority)
+          ? candidate
+          : newest,
+      null,
+    );
+    const timestampField = timestampCandidate?.field;
+    const timestampRaw = timestampCandidate?.value;
 
     const latitude = latitudeRaw !== undefined ? Number(latitudeRaw) : NaN;
     const longitude =
@@ -127,12 +140,7 @@ function normalizeLocationResponse(payload) {
 
     if (!validCoords || (!deviceId && !regNo)) continue;
 
-    const parsedTimestamp = new Date(timestampRaw);
-    const providerTimestamp =
-      timestampRaw !== undefined &&
-      Number.isFinite(parsedTimestamp.getTime())
-        ? parsedTimestamp.toISOString()
-        : null;
+    const providerTimestamp = timestampCandidate?.date.toISOString() ?? null;
     const entry = {
       deviceId,
       regNo,
