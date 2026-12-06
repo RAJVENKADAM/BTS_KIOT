@@ -178,9 +178,9 @@ test("returns the altered bus identity and GPS for an assigned bus", async () =>
       assert.equal(response.statusCode, 200);
       assert.equal(response.payload.busNo, "21");
       assert.equal(response.payload.previewNumber, "21");
-      assert.equal(response.payload.latitude, 11.5);
-      assert.equal(response.payload.longitude, 78);
-      assert.equal(response.payload.gpsStatus, "available");
+      assert.equal(response.payload.latitude, null);
+      assert.equal(response.payload.longitude, null);
+      assert.equal(response.payload.gpsStatus, "unavailable");
       assert.equal(response.payload.status, "offline");
       assert.equal(response.payload.is_online, false);
       assert.equal(response.payload.isReplacementRoute, true);
@@ -226,6 +226,7 @@ test("returns the mapped location bus identity after a global plan change", asyn
     is_online: true,
     source: "gps",
     providerTimestamp: new Date(),
+    lastSuccessfulGpsUpdate: new Date(),
   };
 
   await withModelMocks(

@@ -126,8 +126,7 @@ test("worker lifecycle continues when console logging throws", async () => {
     throw new Error("simulated logger failure");
   };
   try {
-    worker.start();
-    await worker.inFlightCycle;
+    await worker.start();
     assert.equal(worker.started, true);
     assert.equal(worker.getStatus().lastCycle.status, "COMPLETED");
     await worker.stop();

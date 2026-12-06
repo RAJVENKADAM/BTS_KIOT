@@ -53,6 +53,25 @@ function createNotificationId(mutationId, userId) {
   );
 }
 
+function getUpsertedNotificationIds(result) {
+  const entries =
+    result?.getUpsertedIds?.() ?? result?.upsertedIds ?? [];
+  const indexedEntries = entries instanceof Map
+    ? [...entries.entries()].map(([index, id]) => ({ index, _id: id }))
+    : Array.isArray(entries)
+      ? entries
+      : Object.entries(entries).map(([index, id]) => ({
+          index: Number(index),
+          _id: id,
+        }));
+  return new Map(
+    indexedEntries.map((entry) => [
+      Number(entry.index),
+      entry._id?._id ?? entry._id,
+    ]),
+  );
+}
+
 function getAssignmentIdentifiers(assignment) {
   const buses = [
     assignment?.effectiveBus,
@@ -339,12 +358,48 @@ function createAssignmentPropagationWorker({
     });
 
     if (notifications.length) {
-      await notificationModel.bulkWrite(notifications, { ordered: false });
+      const notificationWrite = await notificationModel.bulkWrite(
+        notifications,
+        { ordered: false },
+      );
       const {
         invalidateNotificationUnreadCount,
       } = require("../utils/readCache");
       for (const userId of userIds) {
         invalidateNotificationUnreadCount(userId);
+      }
+
+      const insertedIds = getUpsertedNotificationIds(notificationWrite);
+      if (insertedIds.size) {
+        const io = require("../socket").getIO();
+        if (io) {
+          for (const [index, insertedId] of insertedIds) {
+            const notification = notifications[index]?.updateOne?.update?.$setOnInsert;
+            if (!notification?.user_id) continue;
+            try {
+              io.to(`user_${String(notification.user_id)}`).emit("notification", {
+                id: String(
+                  insertedId ??
+                    createNotificationId(
+                      job.notification_source_id || job._id,
+                      notification.user_id,
+                    ),
+                ),
+                type: notification.type,
+                message: notification.message,
+                oldPreview: notification.old_preview ?? null,
+                newPreview: notification.new_preview ?? null,
+                isBusActive: notification.is_bus_active ?? null,
+                createdAt: now().toISOString(),
+              });
+            } catch (error) {
+              logger.error?.("Live notification delivery failed.", {
+                mutationId: job._id,
+                code: error?.code || error?.name || "Error",
+              });
+            }
+          }
+        }
       }
     }
 

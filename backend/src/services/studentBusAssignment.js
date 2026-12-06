@@ -19,6 +19,7 @@ const {
   loadBusReadContext,
 } = require("../utils/busReadContext");
 const normalizeBusNumber = require("../utils/normalizeBusNumber");
+const { isGpsLocationFresh } = require("../utils/gpsFreshness");
 
 const GLOBAL_ACTIVE_PLAN_KEY = "global_active_plan";
 const DEFAULT_PLAN_NAMES = new Set(["PLAN A", "PLAN B", "PLAN C", "PLAN D"]);
@@ -39,14 +40,12 @@ function isValidCoordinate(value, minimum, maximum) {
 }
 
 function getLocationStatus(location) {
-  if (
-    !location ||
-    !isValidCoordinate(location.latitude, -90, 90) ||
-    !isValidCoordinate(location.longitude, -180, 180)
-  ) {
-    return "unavailable";
-  }
-  return "available";
+  return location &&
+    isValidCoordinate(location.latitude, -90, 90) &&
+    isValidCoordinate(location.longitude, -180, 180) &&
+    isGpsLocationFresh(location)
+    ? "available"
+    : "unavailable";
 }
 
 async function findBusByAssignment(busNumber) {
@@ -208,8 +207,8 @@ function getPublicAssignmentSnapshot(assignment) {
     latitude: locationStatus === "available" ? location.latitude : null,
     longitude: locationStatus === "available" ? location.longitude : null,
     speed: locationStatus === "available" ? location.speed ?? 0 : 0,
-    status: location?.is_online === true ? "online" : "offline",
-    is_online: location?.is_online === true,
+    status: locationStatus === "available" ? "online" : "offline",
+    is_online: locationStatus === "available",
     gpsStatus: locationStatus,
     source: locationStatus === "unavailable" ? "offline" : location?.source || "offline",
     lastSuccessfulGpsUpdate: location?.lastSuccessfulGpsUpdate ?? null,

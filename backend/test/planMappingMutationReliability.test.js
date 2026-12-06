@@ -24,7 +24,7 @@ function installStores() {
     revisionFindOneAndUpdate: PlanMappingRevision.findOneAndUpdate,
     outboxUpdateOne: AssignmentPropagationOutbox.updateOne,
     userFind: User.find,
-    userUpdateOne: User.updateOne,
+    userBulkWrite: User.bulkWrite,
   };
   const audits = new Map();
   const administrativeAudits = new Map();
@@ -76,9 +76,9 @@ function installStores() {
       assignmentRevision: 0,
     })),
   });
-  User.updateOne = async (...args) => {
+  User.bulkWrite = async (...args) => {
     assignmentWrites.push(args);
-    return { matchedCount: 1 };
+    return { matchedCount: args[0].length };
   };
 
   return {
@@ -94,7 +94,7 @@ function installStores() {
       PlanMappingRevision.findOneAndUpdate = originals.revisionFindOneAndUpdate;
       AssignmentPropagationOutbox.updateOne = originals.outboxUpdateOne;
       User.find = originals.userFind;
-      User.updateOne = originals.userUpdateOne;
+      User.bulkWrite = originals.userBulkWrite;
     },
   };
 }
@@ -134,9 +134,10 @@ test("mapping changes persist an audit and outbox atomically and replay idempote
     assert.equal(stores.administrativeAudits.size, 1);
     assert.equal(stores.outbox.size, 1);
     assert.equal(stores.assignmentWrites.length, 1);
-    assert.deepEqual(stores.assignmentWrites[0][1], {
+    assert.deepEqual(stores.assignmentWrites[0][0][0].updateOne.update, {
       $inc: { assignmentRevision: 1 },
     });
+    assert.equal(stores.assignmentWrites[0][1].ordered, true);
     const audit = [...stores.audits.values()][0];
     assert.equal(audit.actor_id, input.actorId);
     assert.deepEqual(audit.previous_state, input.previousState);

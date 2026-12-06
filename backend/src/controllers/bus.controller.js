@@ -31,6 +31,10 @@ const {
   normalizeArrivalTime,
 } = require("../utils/planMapping");
 const { logSafeError } = require("../utils/safeErrorLog");
+const {
+  getGpsOfflineThresholdMs,
+  isGpsLocationFresh,
+} = require("../utils/gpsFreshness");
 const { recordAssignmentMutation } = require("../services/assignmentPropagation");
 const {
   busReadCache,
@@ -912,7 +916,9 @@ async function getAllBuses(req, res) {
 
     const enrichedBuses = buses.map((bus) => {
       const liveLocation = locationMap.get(bus._id.toString());
-      const location = liveLocation;
+      const location = isGpsLocationFresh(liveLocation)
+        ? liveLocation
+        : null;
 
       return {
         revision: bus.revision ?? 0,
@@ -1057,17 +1063,20 @@ async function getBusesForPlan(req, res) {
 
     const response = busesWithPlan.map((bus) => {
       const liveLocation = locationMap.get(bus._id.toString());
+      const location = isGpsLocationFresh(liveLocation)
+        ? liveLocation
+        : null;
       return {
         busNo: bus.bus_no,
         previewNumber: bus.preview_number,
         status: bus.status,
-        latitude: liveLocation?.latitude ?? null,
-        longitude: liveLocation?.longitude ?? null,
-        speed: liveLocation?.speed ?? 0,
-        isOnline: !!liveLocation,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
+        speed: location?.speed ?? 0,
+        isOnline: Boolean(location),
         lastUpdated:
           liveLocation?.lastSuccessfulGpsUpdate ?? liveLocation?.updatedAt ?? null,
-        source: liveLocation?.source ?? "offline",
+        source: location?.source ?? "offline",
       };
     });
 
@@ -3274,6 +3283,7 @@ async function getLiveLocation(req, res) {
       "full",
       "bus_id latitude longitude speed is_online lastSuccessfulGpsUpdate providerTimestamp locationVersion updatedAt source",
     );
+    const locationIsFresh = isGpsLocationFresh(location);
     const routes = getContextRoutesForBus(context, mappedBus);
     const routeSelectionLabel = await getRouteSelectionLabel(
       bus,
@@ -3340,15 +3350,11 @@ async function getLiveLocation(req, res) {
       routeBusPreviewNumber,
       isReplacementRoute,
       routeSelectionLabel,
-      latitude: location?.latitude ?? null,
-      longitude: location?.longitude ?? null,
-      speed: location?.speed ?? 0,
-      status: location
-        ? location.is_online
-          ? "online"
-          : "offline"
-        : "offline",
-      source: location?.source || "offline",
+      latitude: locationIsFresh ? location.latitude : null,
+      longitude: locationIsFresh ? location.longitude : null,
+      speed: locationIsFresh ? location.speed ?? 0 : 0,
+      status: locationIsFresh ? "online" : "offline",
+      source: locationIsFresh ? location.source || "offline" : "offline",
       lastSuccessfulGpsUpdate: location?.lastSuccessfulGpsUpdate ?? null,
       providerTimestamp: location?.providerTimestamp ?? null,
       locationVersion:
@@ -3357,8 +3363,7 @@ async function getLiveLocation(req, res) {
           : String(location.locationVersion),
       lastUpdated:
         location?.lastSuccessfulGpsUpdate ?? location?.updatedAt ?? null,
-      gpsOfflineThresholdMs:
-        Number(process.env.GPS_OFFLINE_THRESHOLD_MS) || 3 * 60 * 1000,
+      gpsOfflineThresholdMs: getGpsOfflineThresholdMs(),
       alteration,
       stops: activeStops,
       hasStops: activeStops.length > 0,
@@ -3442,14 +3447,9 @@ async function getGpsLocationSnapshot(req, res, busNo, normalizedBusNo) {
     "snapshot",
     "latitude longitude speed is_online lastSuccessfulGpsUpdate providerTimestamp locationVersion source",
   );
-  const threshold =
-    Number(process.env.GPS_OFFLINE_THRESHOLD_MS) || 3 * 60 * 1000;
+  const threshold = getGpsOfflineThresholdMs();
   const lastSuccessfulGpsUpdate = location?.lastSuccessfulGpsUpdate ?? null;
-  const lastSuccessTime = Date.parse(lastSuccessfulGpsUpdate);
-  const isFresh =
-    location?.is_online === true &&
-    Number.isFinite(lastSuccessTime) &&
-    Date.now() - lastSuccessTime <= threshold;
+  const isFresh = isGpsLocationFresh(location, Date.now(), threshold);
   const isSuperadmin =
     String(req.user?.role || "").toLowerCase() === "superadmin";
   const publicBusNumber = isSuperadmin
@@ -3460,9 +3460,9 @@ async function getGpsLocationSnapshot(req, res, busNo, normalizedBusNo) {
     success: true,
     busNo: publicBusNumber,
     previewNumber: locationBus.preview_number ?? null,
-    latitude: location?.latitude ?? null,
-    longitude: location?.longitude ?? null,
-    speed: location?.speed ?? 0,
+    latitude: isFresh ? location.latitude : null,
+    longitude: isFresh ? location.longitude : null,
+    speed: isFresh ? location.speed ?? 0 : 0,
     providerTimestamp: location?.providerTimestamp ?? null,
     lastSuccessfulGpsUpdate,
     locationVersion:
@@ -3571,6 +3571,7 @@ async function trackByPreview(req, res) {
       "full",
       "bus_id latitude longitude speed is_online lastSuccessfulGpsUpdate providerTimestamp locationVersion updatedAt source",
     );
+    const locationIsFresh = isGpsLocationFresh(location);
     const routes = getContextRoutesForBus(context, mappedBus);
     const routeSelectionLabel = await getRouteSelectionLabel(
       bus,
@@ -3606,14 +3607,10 @@ async function trackByPreview(req, res) {
       notActiveMessage: isBusActiveInCurrentPlan
         ? null
         : getInactivePlanMessage(activePlan),
-      latitude: location?.latitude ?? null,
-      longitude: location?.longitude ?? null,
-      speed: location?.speed ?? 0,
-      status: location
-        ? location.is_online
-          ? "online"
-          : "offline"
-        : "offline",
+      latitude: locationIsFresh ? location.latitude : null,
+      longitude: locationIsFresh ? location.longitude : null,
+      speed: locationIsFresh ? location.speed ?? 0 : 0,
+      status: locationIsFresh ? "online" : "offline",
       lastSuccessfulGpsUpdate: location?.lastSuccessfulGpsUpdate ?? null,
       providerTimestamp: location?.providerTimestamp ?? null,
       locationVersion:
@@ -3622,8 +3619,7 @@ async function trackByPreview(req, res) {
           : String(location.locationVersion),
       lastUpdated:
         location?.lastSuccessfulGpsUpdate ?? location?.updatedAt ?? null,
-      gpsOfflineThresholdMs:
-        Number(process.env.GPS_OFFLINE_THRESHOLD_MS) || 3 * 60 * 1000,
+      gpsOfflineThresholdMs: getGpsOfflineThresholdMs(),
       alteration,
     });
   } catch (error) {

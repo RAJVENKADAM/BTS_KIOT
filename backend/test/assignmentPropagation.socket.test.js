@@ -56,6 +56,8 @@ test("outbox replay moves a connected student to the current authorized bus room
     altered_to_bus_id: null,
   };
   const socketEvents = [];
+  const notificationEvents = [];
+  let notificationWriteCount = 0;
   const socket = {
     user: { id: userId, role: "student" },
     rooms: new Set([`user_${userId}`, "assigned_bus_old", "preview_4"]),
@@ -75,6 +77,9 @@ test("outbox replay moves a connected student to the current authorized bus room
   const operator = {
     to() {
       return this;
+    },
+    emit(event, payload) {
+      notificationEvents.push({ event, payload });
     },
     async fetchSockets() {
       return [socket];
@@ -130,7 +135,12 @@ test("outbox replay moves a connected student to the current authorized bus room
     },
     lean: async () => [],
   });
-  Notification.bulkWrite = async () => ({ upsertedCount: 1 });
+  Notification.bulkWrite = async () => {
+    notificationWriteCount++;
+    return notificationWriteCount === 1
+      ? { upsertedCount: 1, upsertedIds: { 0: "notification-1" } }
+      : { upsertedCount: 0, upsertedIds: {} };
+  };
   setIO({ to: operator.to.bind(operator) });
 
   const job = {
@@ -197,6 +207,11 @@ test("outbox replay moves a connected student to the current authorized bus room
   assert.equal(socketEvents[0].payload.assignedRoom, "assigned_bus_bus-new");
   assert.equal(socketEvents[0].payload.roomJoined, true);
   assert.ok(Number.isFinite(Date.parse(socketEvents[0].payload.roomJoinedAt)));
+  assert.equal(notificationEvents.length, 1);
+  assert.equal(notificationEvents[0].event, "notification");
+  assert.equal(notificationEvents[0].payload.id, "notification-1");
+  assert.equal(notificationEvents[0].payload.type, "bus_reassigned");
+  assert.equal(notificationEvents[0].payload.message, "Your bus assignment changed to Bus BUS-2.");
 
   job.status = "pending";
   job.cursor = 0;
@@ -207,4 +222,5 @@ test("outbox replay moves a connected student to the current authorized bus room
   assert.equal(socketEvents.length, 2);
   assert.equal(socketEvents[1].event, "assigned-bus-update");
   assert.equal(socketEvents[1].payload.assignmentVersion, socketEvents[0].payload.assignmentVersion);
+  assert.equal(notificationEvents.length, 1);
 });

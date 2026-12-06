@@ -46,6 +46,10 @@ test("GPS worker starts only after database readiness succeeds", async () => {
   const originalLog = console.log;
   const originalError = console.error;
   const readinessResolvers = [];
+  let resolveInitialGpsCycle;
+  const initialGpsCycle = new Promise((resolve) => {
+    resolveInitialGpsCycle = resolve;
+  });
   let workerStarts = 0;
   let ownershipActivations = 0;
   let publisherStarts = 0;
@@ -77,7 +81,10 @@ test("GPS worker starts only after database readiness succeeds", async () => {
     if (parent?.filename === servicesPath && request === "../workers/gpsSyncWorker") {
       return {
         setLeaseGuard() {},
-        start: () => workerStarts++,
+        start: () => {
+          workerStarts++;
+          return initialGpsCycle;
+        },
         async stop() {},
       };
     }
@@ -104,7 +111,17 @@ test("GPS worker starts only after database readiness succeeds", async () => {
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(workerStarts, 0);
     readinessResolvers.shift()(true);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(workerStarts, 1);
+    let startupFinished = false;
+    ready.then(() => {
+      startupFinished = true;
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(startupFinished, false);
+    resolveInitialGpsCycle();
     await ready;
+    assert.equal(startupFinished, true);
     assert.equal(workerStarts, 1);
     assert.equal(ownershipActivations, 1);
     assert.equal(publisherStarts, 1);

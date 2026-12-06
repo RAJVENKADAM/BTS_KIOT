@@ -215,7 +215,7 @@ async function performStartup(options = {}) {
       }
       if (ownership) scheduleGpsLeaseRenewal(ownership, options);
       singleton.gpsWorkerStartEnabled = true;
-      singleton.gpsSyncWorker.start();
+      await singleton.gpsSyncWorker.start();
     } catch (error) {
       if (singleton.gpsSyncWorker) {
         try {

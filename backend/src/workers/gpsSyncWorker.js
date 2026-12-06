@@ -518,7 +518,8 @@ class GpsSyncWorker {
       staleThresholdMs: this.staleThresholdMs,
     });
 
-    this.runCycle().catch((error) =>
+    const initialCycle = this.runCycle();
+    initialCycle.catch((error) =>
       logGpsEvent("GPS_CYCLE_UNHANDLED_FAILURE", {
         source: "INITIAL_CYCLE",
         ...getSafeError(error),
@@ -533,6 +534,7 @@ class GpsSyncWorker {
         }),
       );
     }, GPS_SYNC_INTERVAL_MS);
+    return initialCycle;
   }
 
   async stop() {

@@ -56,9 +56,9 @@ async function incrementRecipientAssignmentRevisions(recipients, session) {
   }).select("_id assignmentRevision");
   if (session) usersQuery = usersQuery.session(session);
   const users = await usersQuery.lean();
-  const revisions = [];
+  if (!users.length) return [];
 
-  for (const user of users) {
+  const revisions = users.map((user) => {
     const expectedRevision = user.assignmentRevision ?? 0;
     const revisionFilter = expectedRevision === 0
       ? {
@@ -68,24 +68,31 @@ async function incrementRecipientAssignmentRevisions(recipients, session) {
           ],
         }
       : { assignmentRevision: expectedRevision };
-    const result = await User.updateOne(
-      { $and: [{ _id: user._id }, revisionFilter] },
-      { $inc: { assignmentRevision: 1 } },
-      session ? { session } : {},
+    return {
+      updateOne: {
+        filter: { $and: [{ _id: user._id }, revisionFilter] },
+        update: { $inc: { assignmentRevision: 1 } },
+      },
+    };
+  });
+  const result = await User.bulkWrite(
+    revisions,
+    { ordered: true, ...(session ? { session } : {}) },
+  );
+  if (result.matchedCount !== users.length) {
+    throw createMappingMutationError(
+      "A student assignment changed while the plan mapping was being updated. Reload and retry.",
+      "PLAN_MAPPING_ASSIGNMENT_CONFLICT",
     );
-    if (result.matchedCount !== 1) {
-      throw createMappingMutationError(
-        "A student assignment changed while the plan mapping was being updated. Reload and retry.",
-        "PLAN_MAPPING_ASSIGNMENT_CONFLICT",
-      );
-    }
-    revisions.push({
+  }
+  return users.map((user) => {
+    const expectedRevision = user.assignmentRevision ?? 0;
+    return {
       user_id: user._id,
       before: expectedRevision,
       after: expectedRevision + 1,
-    });
-  }
-  return revisions;
+    };
+  });
 }
 
 async function findAuditRecord(mutationId, session) {
